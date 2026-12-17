@@ -15,10 +15,32 @@ vim.diagnostic.config({
     virtual_text = false,
 })
 
+
 local lsp_configs = {}
+local missing = {}
+
 for _, f in pairs(vim.api.nvim_get_runtime_file('lsp/*.lua', true)) do
     local server_name = vim.fn.fnamemodify(f, ':t:r')
-    table.insert(lsp_configs, server_name)
+    local cmd = vim.lsp.config[server_name].cmd -- merged config (runtime files + overrides)
+
+    local available = true
+    if type(cmd) == 'table' then
+        available = vim.fn.executable(cmd[1]) == 1
+    end
+    -- cmd is a function (e.g. rpc connect) or nil: can't check, so keep it enabled
+
+    if available then
+        table.insert(lsp_configs, server_name)
+    else
+        table.insert(missing, ('%s (%s)'):format(server_name, cmd[1]))
+    end
 end
 
 vim.lsp.enable(lsp_configs)
+
+if #missing > 0 then
+    vim.schedule(function()
+        vim.notify('LSP binaries not found, skipped: ' .. table.concat(missing, ', '), vim.log.levels.DEBUG)
+    end)
+end
+
