@@ -4,7 +4,7 @@ return {
         "-j=10",
         "--background-index",
         "--all-scopes-completion",
-        "--header-insertion=never",
+        "--header-insertion=iwyu", -- never, iwyu
         "--pch-storage=disk",
         "--log=info",
         "--clang-tidy",
