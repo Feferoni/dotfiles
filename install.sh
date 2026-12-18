@@ -184,5 +184,26 @@ for cmd in zsh tmux nvim git fzf python3 clang gh fd rg jq; do
     fi
 done
 
+###############################################################################
+# Neovim starts these from nvim/lsp/*.lua. Nothing is installed here, only
+# checked, because each one comes from a different package manager.
+info "Checking for language servers Neovim uses"
+check_lsp() {   # check_lsp <command> <how to install it>
+    if command -v "$1" >/dev/null 2>&1; then
+        ok "$1"
+    else
+        warn "$1 not found. Install: $2"
+    fi
+}
+check_lsp clangd                      "sudo apt install clangd"
+check_lsp bash-language-server        "npm install -g bash-language-server"
+check_lsp vscode-json-language-server "npm install -g vscode-langservers-extracted"
+check_lsp pyright-langserver          "npm install -g pyright"
+check_lsp gopls                       "go install golang.org/x/tools/gopls@latest"
+check_lsp cmake-language-server       "pipx install cmake-language-server"
+check_lsp lua-language-server         "unpack a release from https://github.com/LuaLS/lua-language-server/releases into ~/.local/share/lua-language-server and put a script that runs its bin/lua-language-server in ~/.local/bin"
+check_lsp marksman                    "download a release from https://github.com/artempyanykh/marksman/releases and put it on your PATH"
+check_lsp zls                         "download a release from https://github.com/zigtools/zls/releases and put it on your PATH"
+
 echo
 info "Done.$($DRY_RUN && echo ' (dry run, nothing changed)')"
