@@ -58,6 +58,8 @@ return {
     "jay-babu/mason-nvim-dap.nvim",
     event = "VeryLazy",
     dependencies = {
+        -- only used to install the debug adapters below
+        'williamboman/mason.nvim',
         'mfussenegger/nvim-dap',
         'rcarriga/nvim-dap-ui',
         'nvim-neotest/nvim-nio',
@@ -66,6 +68,7 @@ return {
         'leoluz/nvim-dap-go',
     },
     config = function()
+        require("mason").setup()
         require("mason-nvim-dap").setup({
             ensure_installed = { "python", "codelldb" },
             handlers = {
