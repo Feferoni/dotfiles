@@ -130,6 +130,37 @@ link_if_cmd kitty   kitty/kitty.conf "$CONFIG/kitty/kitty.conf"
 link_if_cmd ghostty ghostty/config   "$CONFIG/ghostty/config"
 
 ###############################################################################
+info "Windows Terminal (WSL only)"
+# Copied, not linked: Windows can't reliably follow a symlink into WSL. The
+# terminal also rewrites the file when settings are changed in its UI, so copy
+# it back into the repo (windows/windows-terminal/settings.json) after doing so.
+if grep -qi microsoft /proc/version 2>/dev/null && command -v cmd.exe >/dev/null 2>&1; then
+    win_home="$(cd /mnt/c 2>/dev/null && cmd.exe /c 'echo %USERPROFILE%' 2>/dev/null | tr -d '\r')"
+    wt_dir=""
+    if [ -n "$win_home" ]; then
+        wt_dir="$(wslpath -u "$win_home")/AppData/Local/Packages/Microsoft.WindowsTerminal_8wekyb3d8bbwe/LocalState"
+    fi
+    wt_src="$DOTFILES/windows/windows-terminal/settings.json"
+    wt_dst="$wt_dir/settings.json"
+    if [ -z "$wt_dir" ] || [ ! -d "$wt_dir" ]; then
+        warn "Windows Terminal settings folder not found, skipping"
+    elif [ -f "$wt_dst" ] && cmp -s "$wt_src" "$wt_dst"; then
+        ok "$wt_dst (already up to date)"
+    elif [ -e "$wt_dst" ] && ! $FORCE; then
+        warn "$wt_dst differs from the repo copy, skipping (use -f to replace it)"
+    else
+        if [ -e "$wt_dst" ]; then
+            warn "replacing $wt_dst (old one moved to $wt_dst.bak.$STAMP)"
+            run mv "$wt_dst" "$wt_dst.bak.$STAMP"
+        fi
+        run cp "$wt_src" "$wt_dst"
+        ok "$wt_dst copied from windows/windows-terminal/settings.json"
+    fi
+else
+    ok "not running under WSL, skipping"
+fi
+
+###############################################################################
 info "X11 (native Linux only)"
 link_if_cmd xmodmap  x11/Xmodmap    "$HOME/.Xmodmap"
 link_if_cmd xbindkeys x11/xbindkeysrc "$HOME/.xbindkeysrc"
