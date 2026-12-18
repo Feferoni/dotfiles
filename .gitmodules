@@ -1,0 +1,15 @@
+[submodule "tinted-theming/tinted-shell"]
+	path = modules/tinted-theming/tinted-shell
+	url = https://github.com/Feferoni/tinted-shell.git
+[submodule "tinted-theming/tinted-tmux"]
+	path = modules/tinted-theming/tinted-tmux
+	url = https://github.com/Feferoni/tinted-tmux.git
+[submodule "modules/tmux/base16-tmux-powerline"]
+	path = modules/tmux/base16-tmux-powerline
+	url = https://github.com/Feferoni/base16-tmux-powerline.git
+[submodule "modules/tmux/tmux-picker"]
+	path = modules/tmux/tmux-picker
+	url = https://github.com/Feferoni/tmux-picker.git
+[submodule "modules/tmux/tmux-pane-tree"]
+	path = modules/tmux/tmux-pane-tree
+	url = https://github.com/Feferoni/tmux-pane-tree.git
