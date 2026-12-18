@@ -1,5 +1,5 @@
 return {
-    root_dir = function(fname) return vim.fs.root(fname, { ".git" }) end,
+    root_markers = { ".git" },
     filetypes = { "python" },
     single_file_support = true,
     version = {},
