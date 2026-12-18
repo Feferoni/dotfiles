@@ -21,8 +21,30 @@ vim.keymap.set("x", "<leader>p", [["_dP]])
 -- deletes the currently marked thing, and puts it into void register. Keeping the old copy buffer after the delete
 vim.keymap.set({ "n", "v" }, "<leader>d", [["_d]])
 
--- does nothing
-vim.keymap.set("n", "Q", "<nop>")
+-- Esc clears search highlighting and any extra multicursors (what the default
+-- <C-L> does, but <C-L> is used for window navigation)
+vim.keymap.set("n", "<Esc>", function()
+    vim.cmd.nohlsearch()
+    vim.api.nvim_buf_clear_namespace(0, vim.api.nvim_create_namespace("nvim.multicursor"), 0, -1)
+end, { desc = "Clear search highlight and multicursors" })
+
+-- Native multicursor (Neovim 0.13+). Older versions use vim-visual-multi.
+-- Follow mode is on by default, so motions (0, w, $, ...) move every cursor.
+-- Toggle it per buffer with q=. The built-in Q switches it off, so cursors can
+-- be placed one by one with the main cursor moving on its own; the Ctrl+Down /
+-- Ctrl+Up mappings below turn it back on.
+if vim.fn.has("nvim-0.13") == 1 then
+    vim.o.follow = true
+    -- Ctrl+Down / Ctrl+Up: add a cursor here and move the main cursor down / up.
+    -- A failing j/k would abort the rest of the mapping (so follow mode would
+    -- stay off), hence the check for the last / first line.
+    vim.keymap.set("n", "<C-Down>", function()
+        return vim.fn.line(".") < vim.fn.line("$") and "1Qj1q=" or "1Q1q="
+    end, { expr = true, desc = "Add a multicursor and move down" })
+    vim.keymap.set("n", "<C-Up>", function()
+        return vim.fn.line(".") > 1 and "1Qk1q=" or "1Q1q="
+    end, { expr = true, desc = "Add a multicursor and move up" })
+end
 
 -- Diagnostic keymaps
 vim.keymap.set('n', 'gp', function()
