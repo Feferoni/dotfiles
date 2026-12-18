@@ -29,6 +29,17 @@ vim.api.nvim_create_autocmd("ModeChanged", {
     end,
 })
 
+-- Don't continue a comment when pressing <CR> in insert mode (r) or o/O in
+-- normal mode (o). This has to be a FileType autocmd: many filetype plugins
+-- set 'formatoptions' themselves, so a plain `vim.opt` in set.lua gets reset.
+vim.api.nvim_create_autocmd('FileType', {
+    desc = 'Do not auto-continue comments on <CR>, o or O',
+    group = vim.api.nvim_create_augroup('feferoni-no-comment-continue', { clear = true }),
+    callback = function()
+        vim.opt_local.formatoptions:remove({ 'r', 'o' })
+    end,
+})
+
 ---@diagnostic disable-next-line: missing-fields
 vim.api.nvim_create_autocmd({ "BufWritePre" }, {
     pattern = { "*" },
