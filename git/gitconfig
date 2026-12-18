@@ -4,6 +4,7 @@
 [core]
 	editor = nvim
 	autocrlf = input
+	pager = bat --style=plain --language=diff
 [pack]
 	windowMemory = 100m
 	SizeLimit = 100m
@@ -41,6 +42,7 @@
     rba = rebase --abort
     rbs = rebase --skip
     p = push
+    lg = !lazygit
 [credential "https://github.com"]
 	helper = !/usr/bin/gh auth git-credential
 [credential "https://gist.github.com"]
