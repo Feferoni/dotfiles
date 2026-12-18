@@ -11,6 +11,19 @@ return {
             vim.cmd("NvimTreeFindFileToggle")
         end)
 
+        -- Staging, committing or checking out outside nvim (lazygit, a shell, ...)
+        -- changes .git, which the file watchers don't see, so refresh the tree
+        -- and its git icons when nvim regains focus.
+        vim.api.nvim_create_autocmd('FocusGained', {
+            group = vim.api.nvim_create_augroup('feferoni-nvim-tree-refresh', { clear = true }),
+            callback = function()
+                local api = require('nvim-tree.api')
+                if api.tree.is_visible() then
+                    api.tree.reload()
+                end
+            end,
+        })
+
         tree.setup({
             view = {
                 number = true,
@@ -34,7 +47,9 @@ return {
                 ignore = false,
                 show_on_dirs = true,
                 disable_for_dirs = {},
-                timeout = 400,
+                -- git status is killed after this long, and git is turned off
+                -- after 5 timeouts, which leaves the icons stale
+                timeout = 2000,
             },
             update_focused_file = {
                 enable = true,
