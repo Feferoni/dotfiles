@@ -140,6 +140,18 @@ info "Python"
 link_if_cmd yapf python/yapf/style "$CONFIG/yapf/style"
 
 ###############################################################################
+info "Claude Code"
+# Link each entry in claude/ (settings.json, CLAUDE.md, keybindings.json,
+# agents/, commands/, skills/, ...) into ~/.claude one by one. ~/.claude itself
+# also holds credentials, history and session data, so it must not be linked
+# as a whole.
+for entry in "$DOTFILES"/claude/* "$DOTFILES"/claude/.[!.]*; do
+    [ -e "$entry" ] || continue
+    name="$(basename "$entry")"
+    link "claude/$name" "$HOME/.claude/$name"
+done
+
+###############################################################################
 info "Scripts in ~/bin"
 link bin/tmux_open_repo.sh                        "$HOME/bin/tmux_open_repo.sh"
 link bin/ton                                      "$HOME/bin/ton"
