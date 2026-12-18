@@ -1,4 +1,48 @@
-local function fidget_lsp_progress(client, buf)
+-- Neovim 0.12+ shows progress with its own progress messages
+-- (:help progress-message, ui2 is enabled in core/set.lua). Older versions use
+-- fidget.nvim, which also handles the server's own progress by itself.
+local native_progress = vim.fn.has('nvim-0.12') == 1
+
+-- Reports a language server attaching to a buffer, until its first diagnostics
+-- arrive (or 5 seconds have passed)
+local function native_attach_progress(client, buf)
+    if client.name == "cmake" then return end
+
+    local filename = vim.fn.fnamemodify(vim.api.nvim_buf_get_name(buf), ":t")
+    local progress = {
+        kind = 'progress',
+        source = client.name,
+        title = 'Attaching',
+        status = 'running',
+    }
+    progress.id = vim.api.nvim_echo({ { filename } }, false, progress)
+
+    local finished = false
+    local function finish(title, text)
+        if finished then return end
+        finished = true
+        progress.title = title
+        progress.status = 'success'
+        progress.percent = 100
+        vim.api.nvim_echo({ { text } }, false, progress)
+    end
+
+    if not client:supports_method('textDocument/publishDiagnostics') then
+        finish('Attaching', filename .. " - successfully")
+        return
+    end
+
+    vim.api.nvim_create_autocmd('DiagnosticChanged', {
+        buffer = buf,
+        once = true,
+        callback = function() finish('Diagnostics', filename .. " - ready") end,
+    })
+
+    vim.defer_fn(function() finish('Attaching', filename .. " - ready") end, 5000)
+end
+
+-- Same thing with fidget.nvim, for versions before 0.12
+local function fidget_attach_progress(client, buf)
     if client.name == "cmake" then return end
 
     local filename = vim.fn.fnamemodify(vim.api.nvim_buf_get_name(buf), ":t")
@@ -35,6 +79,41 @@ local function fidget_lsp_progress(client, buf)
     end, 5000)
 end
 
+local lsp_attach_progress = native_progress and native_attach_progress or fidget_attach_progress
+
+-- Work the server reports itself (indexing, loading the workspace, ...)
+if native_progress then
+    local lsp_progress_titles = {}
+    vim.api.nvim_create_autocmd('LspProgress', {
+        desc = 'Show language server progress as native progress messages',
+        group = vim.api.nvim_create_augroup('feferoni-lsp-progress', { clear = true }),
+        callback = function(ev)
+            local client = vim.lsp.get_client_by_id(ev.data.client_id)
+            local token = ev.data.params.token
+            local value = ev.data.params.value
+            local key = ev.data.client_id .. '.' .. tostring(token)
+
+            if value.kind == 'begin' then
+                lsp_progress_titles[key] = value.title
+            end
+            local done = value.kind == 'end'
+
+            vim.api.nvim_echo({ { value.message or (done and 'done' or '') } }, false, {
+                id = 'lsp.' .. key,
+                kind = 'progress',
+                source = client and client.name or 'lsp',
+                title = value.title or lsp_progress_titles[key],
+                status = done and 'success' or 'running',
+                percent = value.percentage,
+            })
+
+            if done then
+                lsp_progress_titles[key] = nil
+            end
+        end,
+    })
+end
+
 vim.api.nvim_create_autocmd('LspAttach', {
     desc = 'Sets up keybinds for when a file is attached to a LSP',
     group = vim.api.nvim_create_augroup('UserLspConfig', {}),
@@ -44,7 +123,7 @@ vim.api.nvim_create_autocmd('LspAttach', {
 
         local client = vim.lsp.get_client_by_id(args.data.client_id)
 
-        fidget_lsp_progress(client, args.buf)
+        lsp_attach_progress(client, args.buf)
 
         if client:supports_method('textDocument/foldingRange') then
             local win = vim.api.nvim_get_current_win()
