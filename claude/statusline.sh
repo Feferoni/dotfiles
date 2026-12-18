@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# Claude Code status line: folder  branch*  model  context%
+# Claude Code status line: folder  branch*  model (effort)  context%
 #
 # Uses the terminal's 16 standard colours, so it follows the base16 theme.
 # Claude Code passes session data as JSON on stdin; see
@@ -15,6 +15,7 @@ fi
 
 dir="$(jq -r '.workspace.current_dir // .cwd // empty' <<<"$input")"
 model="$(jq -r '.model.display_name // empty' <<<"$input")"
+effort="$(jq -r '.effort.level // empty' <<<"$input")"
 pct="$(jq -r '.context_window.used_percentage // 0' <<<"$input" | cut -d. -f1)"
 
 blue=$'\033[34m'
@@ -34,7 +35,11 @@ if branch="$(git -C "$dir" symbolic-ref --short -q HEAD 2>/dev/null ||
     out+="  ${magenta}${branch}${dirty}${reset}"
 fi
 
-[ -n "$model" ] && out+="  ${dim}${model}${reset}"
+if [ -n "$model" ]; then
+    out+="  ${dim}${model}"
+    [ -n "$effort" ] && out+=" (${effort})"
+    out+="${reset}"
+fi
 
 if   [ "$pct" -ge 90 ]; then ctx_color="$red"
 elif [ "$pct" -ge 70 ]; then ctx_color="$yellow"
