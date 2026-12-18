@@ -1,3 +1,66 @@
 # dotfiles
 
-My personal configuration files for tmux, nvim, zsh, git and more..
+My personal configuration files for tmux, nvim, zsh, git and more. Made for
+Linux, usually under WSL2 with zsh inside tmux.
+
+## Setup
+
+```sh
+git clone git@github.com:Feferoni/dotfiles.git ~/git/dotfiles
+cd ~/git/dotfiles
+./install.sh --dry-run   # see what would happen
+./install.sh
+```
+
+The script is safe to re-run.
+
+| Flag            | What it does                                                        |
+| --------------- | ------------------------------------------------------------------- |
+| `-f`            | Replace files that already exist (the old one becomes `.bak.<time>`) |
+| `-n, --dry-run` | Only print what would happen                                        |
+
+Without `-f`, anything that already exists is left alone and reported. Links
+that already point into this repo, including ones left dangling after a file
+was moved, are re-pointed automatically.
+
+## What it sets up
+
+| In the repo                               | On the machine                                   |
+| ----------------------------------------- | ------------------------------------------------ |
+| `shell/zshrc`, `shell/bashrc`             | `~/.zshrc`, `~/.bashrc`                          |
+| `git/gitconfig`                           | `~/.gitconfig`                                   |
+| `tmux/tmux.conf`                          | `~/.tmux.conf`                                   |
+| `nvim/`                                   | `~/.config/nvim`                                 |
+| `modules/tinted-theming/tinted-shell`     | `~/.config/tinted-shell`                         |
+| `kitty/kitty.conf`, `ghostty/config`      | `~/.config/kitty/`, `~/.config/ghostty/`         |
+| `python/yapf/style`                       | `~/.config/yapf/style`                           |
+| `search/ignore`                           | `~/.config/fd/ignore`, `~/.config/ripgrep/ignore`|
+| `claude/*`                                | `~/.claude/*`, entry by entry                    |
+| `bin/*`, `tmux-pane-tree`                 | `~/bin/`                                         |
+| `x11/*`                                   | `~/.Xmodmap`, `~/.xbindkeysrc`, `~/.xinitrc`     |
+| `windows/windows-terminal/settings.json`  | Windows Terminal's `LocalState/settings.json`    |
+
+Everything is a symlink except the Windows Terminal settings, which are copied
+because Windows can't reliably follow a link into WSL. Windows Terminal
+rewrites that file when settings are changed in its UI, so copy it back into
+the repo after doing that. `~/.claude` is never linked as a whole, since it also
+holds credentials and history.
+
+Tools that aren't installed (kitty, ghostty and the X11 tools) are skipped.
+The script also clones oh-my-zsh and the tmux plugin manager, and installs the
+tmux plugins if a tmux server is running.
+
+## Things the script only checks
+
+It does not install these, it prints how to get any that are missing:
+
+- Command line tools the configs use: `zsh tmux nvim git fzf python3 clang gh fd rg jq`
+- Language servers Neovim starts (`nvim/lsp/`): clangd, bash-language-server,
+  vscode-json-language-server, pyright, gopls, cmake-language-server,
+  lua-language-server, marksman and zls
+
+## Not linked by the script
+
+- `windows/KeyRebinds.ahk`: AutoHotkey script, run it from Windows.
+- `cmake/CMakeUserPresets.json`: user presets with a hidden `default` that exports `compile_commands.json`; copy it into a project that needs it.
+- `vault/`: notes.
