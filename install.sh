@@ -1,0 +1,176 @@
+#!/usr/bin/env bash
+#
+# Sets up the dotfiles on this machine. Safe to re-run.
+#
+#   ./install.sh            do it
+#   ./install.sh -f         also replace files that already exist
+#   ./install.sh --dry-run  only print what would happen
+#
+# Symlinks that already point somewhere inside this repo (including ones left
+# broken after a file was moved here) are re-pointed automatically.
+# Without -f, anything else already present is left alone and reported. With
+# -f it is replaced; the old file is moved to <name>.bak.<timestamp>.
+
+set -euo pipefail
+
+DOTFILES="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+CONFIG="${XDG_CONFIG_HOME:-$HOME/.config}"
+STAMP="$(date +%Y%m%d-%H%M%S)"
+DRY_RUN=false
+FORCE=false
+
+for arg in "$@"; do
+    case "$arg" in
+        -n|--dry-run) DRY_RUN=true ;;
+        -f|--force) FORCE=true ;;
+        -h|--help) sed -n '2,14p' "$0"; exit 0 ;;
+        *) echo "Unknown argument: $arg" >&2; exit 1 ;;
+    esac
+done
+
+info() { printf '\033[1;34m==>\033[0m %s\n' "$*"; }
+ok()   { printf '  \033[32m✓\033[0m %s\n' "$*"; }
+warn() { printf '  \033[33m!\033[0m %s\n' "$*"; }
+
+run() {
+    if $DRY_RUN; then
+        printf '  [dry-run] %s\n' "$*"
+    else
+        "$@"
+    fi
+}
+
+# link <source inside repo> <target path>
+link() {
+    local src="$DOTFILES/$1" dst="$2"
+
+    if [ ! -e "$src" ]; then
+        warn "missing in repo, skipping: $1"
+        return
+    fi
+
+    if [ -L "$dst" ] && [ "$(readlink -f "$dst")" = "$(readlink -f "$src")" ]; then
+        ok "$dst"
+        return
+    fi
+
+    # One of our own links, pointing at an old location in the repo: re-point it
+    if [ -L "$dst" ]; then
+        local old
+        old="$(readlink "$dst")"
+        case "$old" in
+            "$DOTFILES"|"$DOTFILES"/*)
+                run ln -sfn "$src" "$dst"
+                ok "$dst -> $src (re-pointed from $old)"
+                return ;;
+        esac
+    fi
+
+    if [ -e "$dst" ] || [ -L "$dst" ]; then
+        if ! $FORCE; then
+            warn "$dst already exists, skipping (use -f to replace it)"
+            return
+        fi
+        warn "replacing $dst (old one moved to $dst.bak.$STAMP)"
+        run mv "$dst" "$dst.bak.$STAMP"
+    fi
+    run mkdir -p "$(dirname "$dst")"
+    run ln -s "$src" "$dst"
+    ok "$dst -> $src"
+}
+
+# link_if_cmd <command> <source inside repo> <target path>
+link_if_cmd() {
+    if command -v "$1" >/dev/null 2>&1; then
+        link "$2" "$3"
+    else
+        warn "$1 not installed, skipping $3"
+    fi
+}
+
+# clone_if_missing <url> <dir>
+clone_if_missing() {
+    if [ -d "$2" ]; then
+        ok "$2 already present"
+    else
+        run git clone --depth 1 "$1" "$2"
+    fi
+}
+
+###############################################################################
+info "Submodules"
+run git -C "$DOTFILES" submodule sync --recursive
+run git -C "$DOTFILES" submodule update --init --recursive
+ok "submodules initialised"
+
+###############################################################################
+info "Shell"
+link shell/zshrc  "$HOME/.zshrc"
+link shell/bashrc "$HOME/.bashrc"
+
+###############################################################################
+info "git / tmux"
+link git/gitconfig  "$HOME/.gitconfig"
+link tmux/tmux.conf "$HOME/.tmux.conf"
+
+###############################################################################
+info "Neovim"
+link nvim "$CONFIG/nvim"
+
+###############################################################################
+info "Theming"
+# zshrc/bashrc source tinted-shell from ~/.config/tinted-shell
+link modules/tinted-theming/tinted-shell "$CONFIG/tinted-shell"
+
+###############################################################################
+info "Terminals"
+# Link only the config file, not the directory, so files the terminals
+# generate (like kitty's current-theme.conf) stay out of the repo.
+link_if_cmd kitty   kitty/kitty.conf "$CONFIG/kitty/kitty.conf"
+link_if_cmd ghostty ghostty/config   "$CONFIG/ghostty/config"
+
+###############################################################################
+info "X11 (native Linux only)"
+link_if_cmd xmodmap  x11/Xmodmap    "$HOME/.Xmodmap"
+link_if_cmd xbindkeys x11/xbindkeysrc "$HOME/.xbindkeysrc"
+link_if_cmd startx   x11/xinitrc    "$HOME/.xinitrc"
+
+###############################################################################
+info "Python"
+link_if_cmd yapf python/yapf/style "$CONFIG/yapf/style"
+
+###############################################################################
+info "Scripts in ~/bin"
+link bin/tmux_open_repo.sh                        "$HOME/bin/tmux_open_repo.sh"
+link bin/ton                                      "$HOME/bin/ton"
+link modules/tmux/tmux-pane-tree/tmux-pane-tree   "$HOME/bin/tmux-pane-tree"
+
+###############################################################################
+info "oh-my-zsh"
+clone_if_missing https://github.com/ohmyzsh/ohmyzsh.git "$HOME/.oh-my-zsh"
+
+###############################################################################
+info "tmux plugin manager"
+TPM_DIR="$CONFIG/tmux/plugins/tpm"
+clone_if_missing https://github.com/tmux-plugins/tpm "$TPM_DIR"
+if [ -x "$TPM_DIR/bin/install_plugins" ]; then
+    # install_plugins needs a tmux server to read the config from
+    if tmux info >/dev/null 2>&1; then
+        run "$TPM_DIR/bin/install_plugins" >/dev/null && ok "tpm plugins installed"
+    else
+        warn "no tmux server running; press prefix + I inside tmux to install plugins"
+    fi
+fi
+
+###############################################################################
+info "Checking for tools the configs use"
+for cmd in zsh tmux nvim git fzf python3 clang gh fd ripgrep; do
+    if command -v "$cmd" >/dev/null 2>&1; then
+        ok "$cmd"
+    else
+        warn "$cmd not found"
+    fi
+done
+
+echo
+info "Done.$($DRY_RUN && echo ' (dry run, nothing changed)')"
