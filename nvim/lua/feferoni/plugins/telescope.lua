@@ -247,6 +247,12 @@ return {
         local action_state = require('telescope.actions.state')
         local make_entry = require('telescope.make_entry')
 
+        -- $XDG_CONFIG_HOME if it is set and not empty, otherwise ~/.config
+        local config_home = vim.env.XDG_CONFIG_HOME
+        if config_home == nil or config_home == '' then
+            config_home = vim.fn.expand('~/.config')
+        end
+
         require('telescope').setup {
             defaults = {
                 vimgrep_arguments = {
@@ -258,7 +264,7 @@ return {
                     '--column',
                     '--smart-case',
                     '--no-ignore-vcs',
-                    '--ignore-file=' .. vim.fn.expand('$XDG_CONFIG_HOME') .. '/ripgrep/ignore',
+                    '--ignore-file=' .. config_home .. '/ripgrep/ignore',
                 },
                 -- set file_ignore_patterns in the rg/fd config files instead
                 -- file_ignore_patterns = {
