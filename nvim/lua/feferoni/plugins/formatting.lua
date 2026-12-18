@@ -4,11 +4,9 @@ return {
     config = function()
         require("conform").setup({
             formatters = {
-                yapf = {
-                    args = {
-                        "--style={based_on_style: pep8, column_limit: 100 indent_width: 4 spaces_before_comment: 2}"
-                    },
-                },
+                -- yapf: no args here, it reads ~/.config/yapf/style (python/yapf/style
+                -- in the dotfiles) unless the project has its own .style.yapf,
+                -- setup.cfg or pyproject.toml
                 shfmt = {
                     args = {
                         "-i", "4", -- Use 4 spaces for indentation
