@@ -176,7 +176,7 @@ fi
 
 ###############################################################################
 info "Checking for tools the configs use"
-for cmd in zsh tmux nvim git fzf python3 clang gh fd ripgrep; do
+for cmd in zsh tmux nvim git fzf python3 clang gh fd rg jq; do
     if command -v "$cmd" >/dev/null 2>&1; then
         ok "$cmd"
     else
