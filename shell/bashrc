@@ -1,0 +1,293 @@
+######################################################
+# Colors
+######################################################
+export COL_RED='\e[31m'
+export COL_GREEN='\e[32m'
+export COL_YELLOW='\e[33m'
+export COL_BLUE='\e[34m'
+export COL_PURP='\e[35m'
+export COL_NORMAL='\e[0m'
+export GIT_PS1_COLOR=$COL_NORMAL
+
+
+#####################################################
+# config paths
+#####################################################
+if [ -d "/repo/.local/" ]; then
+    export XDG_DATA_HOME="/repo/.local"
+fi
+
+if [ -d "/repo/.local/state" ]; then
+    export XDG_STATE_HOME="/repo/.local/state"
+fi
+
+if [ -d "/repo/.config" ]; then
+    export XDG_CONFIG_HOME=/repo/.config
+
+    . /repo/.config/tinted-shell/base16-shell.plugin.bash
+    export BASE16_TMUX_PLUGIN_PATH="/repo/.config/tmux/plugins/tinted-tmux/"
+else
+    BASE16_SHELL_PATH="$HOME/.config/tinted-shell"
+    [ -n "$PS1" ] &&
+        [ -s "$BASE16_SHELL_PATH/profile_helper.sh" ] &&
+        source "$BASE16_SHELL_PATH/profile_helper.sh"
+fi
+
+#####################################################
+# Functions
+#####################################################
+mkcd() {
+    mkdir "$1"
+    cd "$1"
+}
+
+fzf_history() {
+    local cmd
+    cmd=$(history | tac | sed 's/ *[0-9]* *//' | awk '!seen[$0]++' | fzf --height 100% --inline-info --no-sort --tiebreak=index --header 'Bash command history reverse search.' | awk '{$1=""; $2=""; print substr($0,3)}')
+    if [ -n "$cmd" ]; then
+        history -s "$cmd"
+        eval "$cmd"
+        history -a
+    fi
+}
+
+fzf_cd() {
+    local exclude=()
+
+    add_exclude() {
+        exclude+=(--exclude="$1")
+    }
+
+    add_exclude ".snapshot"
+    add_exclude ".mozilla"
+    add_exclude ".vscode"
+    add_exclude ".cargo"
+    add_exclude ".git"
+    add_exclude ".thunderbird"
+    add_exclude ".npm"
+
+    local dir
+    dir=$(fd -H --type d . "$PWD" ${exclude[@]} | fzf --height 100% --header "Navigate to: ")
+    if [ $? -eq 0 ]; then
+        cd "$dir" || return
+    fi
+}
+
+open_tmux() {
+    tmux attach -t "$(open_tmux_sessions.sh)"
+}
+
+function trim_path() {
+    echo -e "\ueaf7 ${PWD#${PWD%/*}/}"
+}
+
+
+function get_git_color() {
+    if ! git rev-parse --git-dir >/dev/null 2>&1; then
+        echo -e "$COL_NORMAL"
+        return
+    fi
+
+    git_staged_changes=$(git diff --cached --name-only 2>/dev/null | wc -l)
+    git_unstaged_changes=$(git status --porcelain | grep '^[ M][MD]' | wc -l)
+
+    if [ "$git_unstaged_changes" -ne 0 ] || [ "$git_staged_changes" -ne 0 ]; then
+        echo -e "$COL_RED"
+    else
+        echo -e "$COL_GREEN"
+    fi
+}
+
+function get_git_output() {
+    if ! git rev-parse --git-dir >/dev/null 2>&1; then
+        return
+    fi
+
+    git_branch=$(git branch --show-current 2>/dev/null)
+    echo -e "\ue0a0${git_branch}"
+}
+
+declare -a PWD_HISTORY
+PWD_HISTORY_SIZE=50
+
+update_pwd_history() {
+    [ -d "$PWD" ] || return
+    if [ "$PWD" != "${PWD_HISTORY[0]}" ]; then
+        PWD_HISTORY=("$PWD" "${PWD_HISTORY[@]}")
+        PWD_HISTORY=("${PWD_HISTORY[@]:0:$PWD_HISTORY_SIZE}")
+    fi
+}
+
+PROMPT_COMMAND="update_pwd_history; $PROMPT_COMMAND"
+
+# To redraw line after fzf closes (printf '\e[5n')
+bind '"\e[0n": redraw-current-line' 2>/dev/null
+
+__choose_from_pwd_history__() {
+    local dir_selected=$(printf "%s\n" "${PWD_HISTORY[@]:1}" | awk '!seen[$0]++' |
+        fzf \
+            --height 100% \
+            --inline-info \
+            --preview='ls -alh {}' \
+            --preview-window=60%,top \
+            --no-sort \
+            --tiebreak=index \
+            --header "Your PWD history (current PWD: ${PWD})")
+    if [ -n "$dir_selected" ]; then
+        printf 'builtin cd -- %q' "$dir_selected"
+    fi
+}
+
+######################################################
+# Exports and options
+######################################################
+export TIMEFORMAT="real: %3R, user: %3U, sys: %3S"
+export LANG='en_US.UTF-8'
+export LESS='-M -I -R'
+export PAGER='less'
+export HISTSIZE=10000
+unset TZ
+unset GREP_OPTIONS
+export EDITOR="nvim"
+export PS1="[\A] \$(trim_path) \[\$(get_git_color)\]\$(get_git_output)\[$COL_NORMAL\]\$ "
+export FZF_DEFAULT_COMMAND='fd . --hidden --exclude ".git"'
+export HISTTIMEFORMAT="%F %T "
+export TINTED_TMUX_OPTION_ACTIVE=1
+export TINTED_TMUX_OPTION_STATUSBAR=1
+export TINTED_SHELL_ENABLE_BASE16_VARS=1
+export TINTED_SHELL_ENABLE_BASE24_VARS=1
+
+bind 'set completion-ignore-case on'
+shopt -s expand_aliases
+shopt -s dotglob
+# shopt -s dirspell
+# shopt -s cdspell
+# shopt -s nocaseglob
+#set -o noclobber # removes the possibility to overwrite with output redir, use >| to overrule noclobber
+set +o noclobber
+
+# stop freezing tmux window
+stty -ixon
+
+# The exit status in the pipline is piped forward
+set -o pipefail
+
+# remove ctrl + d closes terminal
+set -o ignoreeof
+
+######################################################
+# Sourceing
+######################################################
+[ -f ~/.fzf.bash ] && source ~/.fzf.bash
+[ -f ~/.completions/nin_completion.bash ] && source ~/.completions/nin_completion.bash
+# [ -f ~/.completions/env_completion.bash ] && source ~/.completions/env_completion.bash
+[ -f ~/.Xmodmap ] && xmodmap ~/.Xmodmap
+
+######################################################
+# Key bindings
+######################################################
+# Move between words
+####################
+# Left and Right arrow to jump words
+bind '"\e[1;5C": forward-word'
+bind '"\e[1;5D": backward-word'
+# Removal of word right of cursor
+bind '"\e[3;5~": kill-word'
+# Page up and down to search-in-history
+bind '"\e[6~": history-search-forward'
+bind '"\e[5~": history-search-backward'
+bind -x '"\C-r": fzf_history'
+bind -x '"\C-q": fzf_cd'
+# remap keys used by tmux<->nvim
+bind '"\C-b": clear-screen'
+bind '"\C-o": kill-line'
+bind '"\C-d": kill-whole-line'
+
+stty werase undef
+bind '"\C-w": backward-kill-word'
+bind '"\C-h": backward-kill-word'
+
+bind -x '"\C-p": choose_from_pwd_history'
+bind -m emacs-standard '"\er": redraw-current-line'
+bind -m emacs-standard '"\C-p": " \C-b\C-k \C-u`__choose_from_pwd_history__`\e\C-e\er\C-m\C-y\C-h\e \C-y\ey\C-x\C-x\C-d"'
+bind -m vi-command '"\ec": "\C-z\ec\C-z"'
+bind -m vi-insert '"\ec": "\C-z\ec\C-z"'
+
+# removing clashes with ctrl + shift + U/E
+gsettings set org.freedesktop.ibus.panel.emoji hotkey "@as []"
+gsettings set org.freedesktop.ibus.panel.emoji unicode-hotkey "@as []"
+
+# making ctrl+alt+right/left moving popup box actually be dismissed when finished
+gsettings set org.mate.Marco.general compositing-manager true
+
+# Disable default workspace switch (uses popup) and bind custom script instead
+dconf write /org/mate/marco/global-keybindings/switch-to-workspace-left "'disabled'"
+dconf write /org/mate/marco/global-keybindings/switch-to-workspace-right "'disabled'"
+
+# Custom workspace switch keybindings (no popup)
+dconf write /org/mate/desktop/keybindings/custom3/name "'Workspace Left'"
+dconf write /org/mate/desktop/keybindings/custom3/action "'/repo/bin/workspace_switch.sh left'"
+dconf write /org/mate/desktop/keybindings/custom3/binding "'<Primary><Alt>h'"
+
+dconf write /org/mate/desktop/keybindings/custom4/name "'Workspace Right'"
+dconf write /org/mate/desktop/keybindings/custom4/action "'/repo/bin/workspace_switch.sh right'"
+dconf write /org/mate/desktop/keybindings/custom4/binding "'<Primary><Alt>l'"
+
+
+#####################################################
+# Color scheme for less/manpages
+#####################################################
+export LESS_TERMCAP_me=$'\E[0m'        # reset bold/blink
+export LESS_TERMCAP_so=$'\E[01;44;33m' # begin reverse video
+export LESS_TERMCAP_se=$'\E[0m'        # reset reverse video
+export LESS_TERMCAP_us=$'\E[1;32m'     # begin underline
+export LESS_TERMCAP_ue=$'\E[0m'        # reset underline
+export GROFF_NO_SGR=1                  # for konsole and gnome-terminal
+
+#####################################################
+# Aliases
+#####################################################
+###########
+# Shortcuts
+###########
+alias grep="grep --color=auto"
+
+##########
+# Commands
+##########
+if [[ $(uname -s) == Linux ]]; then
+    alias ls='ls -F --color'
+else
+    alias ls='ls -F'
+fi
+
+alias gg='git-grep'
+alias fd='fd --color=never'
+alias lal='ls -alh'
+alias tmux='tmux -2 -u'
+alias ssh='ssh -X'
+alias pass='echo -e $colgre*+*+*+*PASSED*+*+*+*$coldef'
+alias resetgui="echo -e '\0033\0143'"
+alias sb="source ~/.bashrc"
+alias sr="source_repo"
+alias ggrep="git grep"
+alias pt="pt --nogroup"
+alias ..="cd .."
+alias checkDiskSpace="du -shc"
+
+######
+# Misc
+######
+alias xtor='gnome-terminal --profile=blackGreen'
+alias gterm='gnome-terminal --profile=basic'
+alias nb='ninja_build.py'
+
+#####################################################
+# C++ stuff
+#####################################################
+# export CC=$(which clang)
+# export CXX=$(which clang++)
+
+#####################################################
+# PATH variable
+#####################################################
