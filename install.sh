@@ -226,6 +226,20 @@ for cmd in zsh tmux nvim git fzf python3 clang gh fd rg; do
     fi
 done
 
+# nvim-treesitter builds parsers with it (see nvim/lua/feferoni/plugins/treesitter.lua)
+TS_MIN=0.26.1
+TS_INSTALL="cargo install --locked tree-sitter-cli"
+if command -v tree-sitter >/dev/null 2>&1; then
+    ts_version="$(tree-sitter --version | awk '{print $2}')"
+    if [ "$(printf '%s\n' "$TS_MIN" "$ts_version" | sort -V | head -n1)" = "$TS_MIN" ]; then
+        ok "tree-sitter $ts_version"
+    else
+        warn "tree-sitter $ts_version is older than $TS_MIN. Install: $TS_INSTALL"
+    fi
+else
+    warn "tree-sitter not found. Install: $TS_INSTALL"
+fi
+
 ###############################################################################
 # Neovim starts these from nvim/lsp/*.lua. Nothing is installed here, only
 # checked, because each one comes from a different package manager.
