@@ -4,7 +4,7 @@
 [core]
 	editor = nvim
 	autocrlf = input
-	pager = bat --style=plain --language=diff
+	pager = $(command -v bat || command -v batcat) --style=plain --language=diff
 [pack]
 	windowMemory = 100m
 	SizeLimit = 100m
