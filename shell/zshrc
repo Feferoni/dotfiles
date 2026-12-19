@@ -97,6 +97,11 @@ if command -v nvim &> /dev/null; then
     alias vim='nvim'
 fi
 
+# Debian/Ubuntu install bat as batcat
+if ! command -v bat &> /dev/null && command -v batcat &> /dev/null; then
+    alias bat='batcat'
+fi
+
 alias sb='source ~/.zshrc'
 
 ######################################################################################
