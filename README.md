@@ -36,7 +36,7 @@ was moved, are re-pointed automatically.
 | `python/yapf/style`                       | `~/.config/yapf/style`                           |
 | `search/ignore`                           | `~/.config/fd/ignore`, `~/.config/ripgrep/ignore`|
 | `claude/*`                                | `~/.claude/*`, entry by entry                    |
-| `bin/*`, `tmux-pane-tree`                 | `~/bin/`                                         |
+| `tmux-pane-tree` (from its submodule)     | `bin/` in this repo, which is on `PATH`          |
 | `x11/*`                                   | `~/.Xmodmap`, `~/.xbindkeysrc`, `~/.xinitrc`     |
 | `windows/windows-terminal/settings.json`  | Windows Terminal's `LocalState/settings.json`    |
 

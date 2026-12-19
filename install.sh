@@ -195,10 +195,9 @@ else
 fi
 
 ###############################################################################
-info "Scripts in ~/bin"
-link bin/tmux_open_repo.sh                        "$HOME/bin/tmux_open_repo.sh"
-link bin/ton                                      "$HOME/bin/ton"
-link modules/tmux/tmux-pane-tree/tmux-pane-tree   "$HOME/bin/tmux-pane-tree"
+info "Scripts in bin/"
+# bin/ is on PATH (see shell/), so only scripts from elsewhere need a link there
+link modules/tmux/tmux-pane-tree/tmux-pane-tree   "$DOTFILES/bin/tmux-pane-tree"
 
 ###############################################################################
 info "oh-my-zsh"

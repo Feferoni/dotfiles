@@ -3,3 +3,5 @@ nvim/plugin/*
 *.log
 nvim/lazy-lock.json
 vault/local/*
+# symlink created by install.sh
+bin/tmux-pane-tree

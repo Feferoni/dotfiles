@@ -291,3 +291,4 @@ alias nb='ninja_build.py'
 #####################################################
 # PATH variable
 #####################################################
+export PATH="$HOME/git/dotfiles/bin:$PATH"
