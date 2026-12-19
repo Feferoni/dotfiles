@@ -286,8 +286,8 @@ alias nb='ninja_build.py'
 #####################################################
 # C++ stuff
 #####################################################
-# export CC=$(which clang)
-# export CXX=$(which clang++)
+command -v clang >/dev/null 2>&1 && export CC="$(command -v clang)"
+command -v clang++ >/dev/null 2>&1 && export CXX="$(command -v clang++)"
 
 #####################################################
 # PATH variable
