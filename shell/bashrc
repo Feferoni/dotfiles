@@ -9,7 +9,6 @@ export COL_PURP='\e[35m'
 export COL_NORMAL='\e[0m'
 export GIT_PS1_COLOR=$COL_NORMAL
 
-
 #####################################################
 # config paths
 #####################################################
@@ -28,9 +27,9 @@ if [ -d "/repo/.config" ]; then
     export BASE16_TMUX_PLUGIN_PATH="/repo/.config/tmux/plugins/tinted-tmux/"
 else
     BASE16_SHELL_PATH="$HOME/.config/tinted-shell"
-    [ -n "$PS1" ] &&
-        [ -s "$BASE16_SHELL_PATH/profile_helper.sh" ] &&
-        source "$BASE16_SHELL_PATH/profile_helper.sh"
+    [ -n "$PS1" ] \
+        && [ -s "$BASE16_SHELL_PATH/profile_helper.sh" ] \
+        && source "$BASE16_SHELL_PATH/profile_helper.sh"
 fi
 
 #####################################################
@@ -81,14 +80,13 @@ function trim_path() {
     echo -e "\ueaf7 ${PWD#${PWD%/*}/}"
 }
 
-
 function get_git_color() {
-    if ! git rev-parse --git-dir >/dev/null 2>&1; then
+    if ! git rev-parse --git-dir > /dev/null 2>&1; then
         echo -e "$COL_NORMAL"
         return
     fi
 
-    git_staged_changes=$(git diff --cached --name-only 2>/dev/null | wc -l)
+    git_staged_changes=$(git diff --cached --name-only 2> /dev/null | wc -l)
     git_unstaged_changes=$(git status --porcelain | grep '^[ M][MD]' | wc -l)
 
     if [ "$git_unstaged_changes" -ne 0 ] || [ "$git_staged_changes" -ne 0 ]; then
@@ -99,11 +97,11 @@ function get_git_color() {
 }
 
 function get_git_output() {
-    if ! git rev-parse --git-dir >/dev/null 2>&1; then
+    if ! git rev-parse --git-dir > /dev/null 2>&1; then
         return
     fi
 
-    git_branch=$(git branch --show-current 2>/dev/null)
+    git_branch=$(git branch --show-current 2> /dev/null)
     echo -e "\ue0a0${git_branch}"
 }
 
@@ -121,11 +119,11 @@ update_pwd_history() {
 PROMPT_COMMAND="update_pwd_history; $PROMPT_COMMAND"
 
 # To redraw line after fzf closes (printf '\e[5n')
-bind '"\e[0n": redraw-current-line' 2>/dev/null
+bind '"\e[0n": redraw-current-line' 2> /dev/null
 
 __choose_from_pwd_history__() {
-    local dir_selected=$(printf "%s\n" "${PWD_HISTORY[@]:1}" | awk '!seen[$0]++' |
-        fzf \
+    local dir_selected=$(printf "%s\n" "${PWD_HISTORY[@]:1}" | awk '!seen[$0]++' \
+        | fzf \
             --height 100% \
             --inline-info \
             --preview='ls -alh {}' \
@@ -174,6 +172,10 @@ set -o pipefail
 
 # remove ctrl + d closes terminal
 set -o ignoreeof
+
+if grep -qi microsoft /proc/version; then
+    export BROWSER=/mnt/c/Windows/explorer.exe
+fi
 
 ######################################################
 # Sourceing
@@ -232,7 +234,6 @@ dconf write /org/mate/desktop/keybindings/custom3/binding "'<Primary><Alt>h'"
 dconf write /org/mate/desktop/keybindings/custom4/name "'Workspace Right'"
 dconf write /org/mate/desktop/keybindings/custom4/action "'/repo/bin/workspace_switch.sh right'"
 dconf write /org/mate/desktop/keybindings/custom4/binding "'<Primary><Alt>l'"
-
 
 #####################################################
 # Color scheme for less/manpages

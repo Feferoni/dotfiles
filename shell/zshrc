@@ -147,6 +147,10 @@ setopt nosharehistory
 ######################################################################################
 ### Wsl specific stuff
 ######################################################################################
+if is_wsl; then
+    export BROWSER=/mnt/c/Windows/explorer.exe
+fi
+
 if [ -z "${SOURCED_RC}" ] && is_wsl; then
     export PATH=$(echo "$PATH" | sed -e 's/:\/mnt[^:]*//g')
     export PATH=/mnt/c/Windows/System32:$PATH
