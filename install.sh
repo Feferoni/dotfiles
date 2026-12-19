@@ -260,6 +260,7 @@ check_lsp cmake-language-server       "pipx install cmake-language-server"
 check_lsp lua-language-server         "unpack a release from https://github.com/LuaLS/lua-language-server/releases into ~/.local/share/lua-language-server and put a script that runs its bin/lua-language-server in ~/.local/bin"
 check_lsp marksman                    "download a release from https://github.com/artempyanykh/marksman/releases and put it on your PATH"
 check_lsp zls                         "download a release from https://github.com/zigtools/zls/releases and put it on your PATH"
+check_lsp intellij-server             "unpack the standalone archive from https://github.com/Kotlin/kotlin-lsp/releases and symlink its bin/intellij-server into ~/.local/bin"
 
 echo
 info "Done.$($DRY_RUN && echo ' (dry run, nothing changed)')"

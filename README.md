@@ -57,7 +57,7 @@ It does not install these, it prints how to get any that are missing:
 - Command line tools the configs use: `zsh tmux nvim git fzf python3 clang gh fd rg jq`
 - Language servers Neovim starts (`nvim/lsp/`): clangd, bash-language-server,
   vscode-json-language-server, pyright, gopls, cmake-language-server,
-  lua-language-server, marksman and zls
+  lua-language-server, marksman, zls and intellij-server (Kotlin)
 
 ## Not linked by the script
 
