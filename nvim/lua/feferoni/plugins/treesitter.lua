@@ -29,7 +29,13 @@ return {
     build = ':TSUpdate',
     config = function()
         local ts = require('nvim-treesitter')
-        ts.install(ensure_installed)
+        local function has_cli()
+            return vim.fn.executable('tree-sitter') == 1
+        end
+
+        if has_cli() then
+            ts.install(ensure_installed)
+        end
 
         local available = {}
         for _, lang in ipairs(ts.get_available()) do
@@ -58,8 +64,22 @@ return {
             waiting[lang] = nil
         end
 
+        local warned_no_cli = false
+
         local function prompt_install(lang, buf)
             if never[lang] or not_now[lang] then
+                return
+            end
+            if not has_cli() then
+                if not warned_no_cli then -- once per session, not per filetype
+                    warned_no_cli = true
+                    vim.schedule(function()
+                        vim.notify(
+                            ('tree-sitter is not installed, cannot install the "%s" parser. '
+                                .. 'Install: cargo install --locked tree-sitter-cli'):format(lang),
+                            vim.log.levels.WARN)
+                    end)
+                end
                 return
             end
             if waiting[lang] then -- already asking / installing for this language
