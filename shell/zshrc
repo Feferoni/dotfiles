@@ -90,6 +90,8 @@ export EDITOR=nvim
 export VISUAL=nvim
 export ANDROID_HOME="$HOME/Android/Sdk"
 export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$PATH"
+# mise: per-repo tool versions, env and tasks (after PATH edits so its tools come first)
+[[ -x "$HOME/.local/bin/mise" ]] && eval "$("$HOME/.local/bin/mise" activate zsh)"
 
 ######################################################################################
 ### Aliases
