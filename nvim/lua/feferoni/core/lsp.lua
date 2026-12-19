@@ -40,7 +40,13 @@ vim.lsp.enable(lsp_configs)
 
 if #missing > 0 then
     vim.schedule(function()
-        vim.notify('LSP binaries not found, skipped: ' .. table.concat(missing, ', '), vim.log.levels.DEBUG)
+        local msg = 'LSP binaries not found, skipped: ' .. table.concat(missing, ', ')
+        if vim.fn.has('nvim-0.13') == 1 then
+            -- The id routes it to ui2's floating message window (core/set.lua)
+            vim.api.nvim_echo({ { msg } }, true, { id = 'lsp_missing' })
+        else
+            vim.notify(msg, vim.log.levels.DEBUG)
+        end
     end)
 end
 

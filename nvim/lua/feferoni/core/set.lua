@@ -53,11 +53,12 @@ vim.o.foldlevelstart = -1
 vim.o.foldlevel = 50
 
 -- ui2 is Neovim's experimental message UI. Progress messages (LSP loading, ...)
--- go to a box in the bottom right corner, everything else stays on the command
--- line. Skipped on versions that don't have it.
+-- and the missing LSP binaries warning (core/lsp.lua) go to a box in the bottom
+-- right corner, everything else stays on the command line. Skipped on versions
+-- that don't have it.
 if vim.fn.has('nvim-0.12') == 1 then
     local ok, ui2 = pcall(require, 'vim._core.ui2')
     if ok then
-        ui2.enable({ msg = { targets = { default = 'cmd', progress = 'msg' } } })
+        ui2.enable({ msg = { targets = { default = 'cmd', progress = 'msg', lsp_missing = 'msg' } } })
     end
 end
