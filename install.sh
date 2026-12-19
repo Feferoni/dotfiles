@@ -187,6 +187,12 @@ for entry in "$DOTFILES"/claude/* "$DOTFILES"/claude/.[!.]*; do
     name="$(basename "$entry")"
     link "claude/$name" "$HOME/.claude/$name"
 done
+# statusline.sh parses the JSON Claude Code sends it with jq
+if command -v jq >/dev/null 2>&1; then
+    ok "jq"
+else
+    warn "jq not found, the Claude Code statusline needs it. Install: sudo apt install jq"
+fi
 
 ###############################################################################
 info "Scripts in ~/bin"
@@ -213,7 +219,7 @@ fi
 
 ###############################################################################
 info "Checking for tools the configs use"
-for cmd in zsh tmux nvim git fzf python3 clang gh fd rg jq; do
+for cmd in zsh tmux nvim git fzf python3 clang gh fd rg; do
     if command -v "$cmd" >/dev/null 2>&1; then
         ok "$cmd"
     else
