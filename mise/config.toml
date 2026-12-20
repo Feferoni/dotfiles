@@ -1,0 +1,6 @@
+# Global mise config, linked to ~/.config/mise/config.toml by install.sh.
+# Per-project tools stay in each repo's mise.toml.
+
+[tools]
+# `usage` drives mise's shell completion (`mise run <tab>` lists the tasks).
+usage = "7.6.1"

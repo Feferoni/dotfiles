@@ -131,6 +131,12 @@ plugins=(
 
 source $ZSH/oh-my-zsh.sh
 
+# mise completion (after compinit): `mise run <tab>` lists the repo's tasks, `android:<tab>`
+# narrows them. Needs the `usage` tool from the global mise config (mise/config.toml).
+if [[ -x "$HOME/.local/bin/mise" ]] && (( $+commands[usage] )); then
+    eval "$("$HOME/.local/bin/mise" completion zsh)"
+fi
+
 ######################################################################################
 ### Rebinds
 ######################################################################################

@@ -167,6 +167,11 @@ link_if_cmd xbindkeys x11/xbindkeysrc "$HOME/.xbindkeysrc"
 link_if_cmd startx   x11/xinitrc    "$HOME/.xinitrc"
 
 ###############################################################################
+info "mise"
+# Global tools (usage, for mise's shell completion).
+link_if_cmd mise mise/config.toml "$CONFIG/mise/config.toml"
+
+###############################################################################
 info "Python"
 link_if_cmd yapf python/yapf/style "$CONFIG/yapf/style"
 
