@@ -190,7 +190,14 @@ info "Claude Code"
 for entry in "$DOTFILES"/claude/* "$DOTFILES"/claude/.[!.]*; do
     [ -e "$entry" ] || continue
     name="$(basename "$entry")"
+    # ~/.claude/skills also holds skills Claude syncs itself: link our skills one by one
+    [ "$name" = skills ] && continue
     link "claude/$name" "$HOME/.claude/$name"
+done
+for entry in "$DOTFILES"/claude/skills/*; do
+    [ -d "$entry" ] || continue
+    name="$(basename "$entry")"
+    link "claude/skills/$name" "$HOME/.claude/skills/$name"
 done
 # statusline.sh parses the JSON Claude Code sends it with jq
 if command -v jq >/dev/null 2>&1; then
