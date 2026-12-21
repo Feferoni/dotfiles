@@ -136,6 +136,8 @@ if $WORK; then
             warn "no work email, work commits would use the personal one. Set it: git config -f $work_local user.email <email>"
         fi
     fi
+    # work() points COPILOT_HOME here, so it needs the same settings
+    link_if_cmd copilot copilot/settings.json "$HOME/.copilot-work/settings.json"
     run mkdir -p "$HOME/git-work"
     ok "$HOME/git-work"
 fi
@@ -207,6 +209,11 @@ info "fd / ripgrep ignore file"
 # One list of paths to skip (build output, caches, ...) shared by both tools.
 link_if_cmd fd search/ignore "$CONFIG/fd/ignore"
 link_if_cmd rg search/ignore "$CONFIG/ripgrep/ignore"
+
+###############################################################################
+info "Copilot CLI"
+# Only settings.json: the rest of ~/.copilot holds logins, history and sessions.
+link_if_cmd copilot copilot/settings.json "$HOME/.copilot/settings.json"
 
 ###############################################################################
 info "Claude Code"

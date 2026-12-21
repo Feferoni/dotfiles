@@ -49,6 +49,7 @@ work() {
     print_cyan '|          WORK SHELL          |'
     print_cyan '+------------------------------+'
     print 'GitHub CLI profile: work'
+    print 'Copilot home: ~/.copilot-work'
     print -r -- "Commit email: $email"
     print -r -- "Copilot keyring: $(cat "${XDG_DATA_HOME:-$HOME/.local/share}/keyrings/default" 2>/dev/null || print unknown) (Seahorse)"
     print 'Blocked programs:'
@@ -61,7 +62,7 @@ work() {
 
     work_pane_mark on
 
-    WORK_PROFILE=1 GH_CONFIG_DIR="$gh_config" dbus-run-session -- zsh -c '
+    WORK_PROFILE=1 GH_CONFIG_DIR="$gh_config" COPILOT_HOME="$HOME/.copilot-work" dbus-run-session -- zsh -c '
         gh auth status
         exec zsh -i
     '

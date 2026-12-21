@@ -36,6 +36,7 @@ was moved, are re-pointed automatically.
 | `kitty/kitty.conf`, `ghostty/config`      | `~/.config/kitty/`, `~/.config/ghostty/`         |
 | `python/yapf/style`                       | `~/.config/yapf/style`                           |
 | `search/ignore`                           | `~/.config/fd/ignore`, `~/.config/ripgrep/ignore`|
+| `copilot/settings.json`                   | `~/.copilot/settings.json`                       |
 | `claude/*`                                | `~/.claude/*`, entry by entry                    |
 | `tmux-pane-tree` (from its submodule)     | `bin/` in this repo, which is on `PATH`          |
 | `x11/*`                                   | `~/.Xmodmap`, `~/.xbindkeysrc`, `~/.xinitrc`     |
@@ -67,7 +68,7 @@ GH_CONFIG_DIR=~/.config/gh-work gh auth login
 - Repos under `~/git-work/` use the work email and, over HTTPS, the work
   account. SSH remotes still use your SSH key.
 - `work` opens a work shell, `exit` leaves it. It has its own `gh` login, zsh
-  history and Neovim shada, shows `WORK` in the tmux status bar, and blocks the
+  history, Neovim shada and Copilot home (`~/.copilot-work`), shows `WORK` in the tmux status bar, and blocks the
   programs in `work_blocked`.
 - It needs `dbus-run-session`.
 
