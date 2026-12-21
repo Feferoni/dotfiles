@@ -1,7 +1,12 @@
 ######################################################################################
 ### Functions
 ######################################################################################
+# Off by default. Turn on: touch ~/.config/dotfiles_auto_update
 function check_and_pull_repo() {
+    if [ ! -e "${XDG_CONFIG_HOME:-$HOME/.config}/dotfiles_auto_update" ]; then
+        return 0
+    fi
+
     if [ "$SOURCED_RC" = true ]; then
         return 0
     fi
@@ -13,7 +18,7 @@ function check_and_pull_repo() {
         return 0
     fi
 
-    echo "Checking for updates in the repository: $repo_path"
+    echo "Checking for updates in the repository: $dotfile_path"
     local before_pull_hash=$(git -C "$dotfile_path" rev-parse HEAD)
     git -C "$dotfile_path" pull
     local after_pull_hash=$(git -C "$dotfile_path" rev-parse HEAD)
