@@ -1,0 +1,7 @@
+# Used for repos under ~/git-work/ (see the includeIf in git/gitconfig)
+[credential "https://github.com"]
+	helper =
+	helper = !GH_CONFIG_DIR=$HOME/.config/gh-work /usr/bin/gh auth git-credential
+# The work email, kept out of this public repo. `./install.sh -w` asks for it.
+[include]
+	path = ~/.gitconfig-work.local

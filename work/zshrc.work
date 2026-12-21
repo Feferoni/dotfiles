@@ -1,0 +1,99 @@
+# usage: cprint <color> text...
+# <color>: a name (red, cyan...), 0-255, or '#ff8800' (needs truecolor)
+cprint() {
+    local color=$1
+    shift
+    if [[ -t 1 ]]; then
+        print -nP "%B%F{$color}"
+        print -rn -- "$*"        # raw, so % and \ in the text stay literal
+        print -P "%f%b"
+    else
+        print -r -- "$*"         # no escape codes in pipes or files
+    fi
+}
+
+# one body, many names: $0 is the name the function was called by
+print_red print_green print_yellow print_blue print_magenta print_cyan() {
+    cprint "${0#print_}" "$@"
+}
+
+# work_pane_mark on|off: flag the current tmux pane, the status bar shows WORK for it
+work_pane_mark() {
+    [[ -n $TMUX_PANE ]] || return 0
+    if [[ $1 == on ]]; then
+        tmux set -p -t "$TMUX_PANE" @work 1
+    else
+        tmux set -p -u -t "$TMUX_PANE" @work
+    fi
+}
+
+work() {
+    local gh_config="${XDG_CONFIG_HOME:-$HOME/.config}/gh-work"
+    local local_config="$HOME/.gitconfig-work.local" email
+
+    # without it, work commits would get the personal email
+    if ! email=$(git config -f "$local_config" user.email 2>/dev/null) || [[ -z $email ]]; then
+        print_red "work: no email in $local_config" >&2
+        print -r -- "Set it: git config -f $local_config user.email <email>" >&2
+        return 1
+    fi
+
+    print
+    print_cyan '+------------------------------+'
+    print_cyan '|          WORK SHELL          |'
+    print_cyan '+------------------------------+'
+    print 'GitHub CLI profile: work'
+    print -r -- "Commit email: $email"
+    print -r -- "Copilot keyring: $(cat "${XDG_DATA_HOME:-$HOME/.local/share}/keyrings/default" 2>/dev/null || print unknown) (Seahorse)"
+    print 'Blocked programs:'
+    local blocked
+    for blocked in $work_blocked; do
+        print_red "  $blocked"
+    done
+    (( $#work_blocked )) || print '  none'
+    print
+
+    work_pane_mark on
+
+    WORK_PROFILE=1 GH_CONFIG_DIR="$gh_config" dbus-run-session -- zsh -c '
+        gh auth status
+        exec zsh -i
+    '
+
+    work_pane_mark off
+
+    # runs once the work shell has exited
+    print
+    print_yellow '+------------------------------+'
+    print_yellow '|       LEFT WORK SHELL        |'
+    print_yellow '+------------------------------+'
+    print 'Back to the personal profile.'
+    print
+}
+
+# Commands the work shell may not run. Add more names to the list.
+work_blocked=(claude)
+
+# Stubs first on PATH, so scripts and editors started from the work shell hit them
+# too. This file is sourced last in .zshrc, after all other PATH changes.
+if [[ -n $WORK_PROFILE ]]; then
+    () {
+        local dir="${XDG_CACHE_HOME:-$HOME/.cache}/work-blocked" cmd
+        mkdir -p "$dir"
+        for cmd in $work_blocked; do
+            print -r -- "#!/bin/sh
+echo '$cmd is blocked in the work profile' >&2
+exit 126" > "$dir/$cmd"
+            chmod +x "$dir/$cmd"
+            # the function wins in this shell even if PATH is reordered later
+            functions[$cmd]="${(q)dir}/$cmd"
+        done
+        path=("$dir" ${path:#$dir})
+        export PATH
+    }
+fi
+
+# separate history for the work shell
+if [[ -n $WORK_PROFILE ]]; then
+    HISTFILE="$HOME/.zsh_history_work"
+fi

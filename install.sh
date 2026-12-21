@@ -5,6 +5,7 @@
 #   ./install.sh            do it
 #   ./install.sh -f         also replace files that already exist
 #   ./install.sh --dry-run  only print what would happen
+#   ./install.sh -w         also set up the work profile (-w or --work)
 #
 # Symlinks that already point somewhere inside this repo (including ones left
 # broken after a file was moved here) are re-pointed automatically.
@@ -18,12 +19,14 @@ CONFIG="${XDG_CONFIG_HOME:-$HOME/.config}"
 STAMP="$(date +%Y%m%d-%H%M%S)"
 DRY_RUN=false
 FORCE=false
+WORK=false
 
 for arg in "$@"; do
     case "$arg" in
         -n|--dry-run) DRY_RUN=true ;;
         -f|--force) FORCE=true ;;
-        -h|--help) sed -n '2,14p' "$0"; exit 0 ;;
+        -w|--work) WORK=true ;;
+        -h|--help) sed -n '2,15p' "$0"; exit 0 ;;
         *) echo "Unknown argument: $arg" >&2; exit 1 ;;
     esac
 done
@@ -112,6 +115,30 @@ link shell/bashrc "$HOME/.bashrc"
 info "git / tmux"
 link git/gitconfig  "$HOME/.gitconfig"
 link tmux/tmux.conf "$HOME/.tmux.conf"
+
+###############################################################################
+if $WORK; then
+    info "Work profile"
+    link work/zshrc.work     "$HOME/.zshrc.work"
+    link work/gitconfig-work "$HOME/.gitconfig-work"
+    work_local="$HOME/.gitconfig-work.local"
+    if email="$(git config -f "$work_local" user.email 2>/dev/null)"; then
+        ok "work email: $email"
+    else
+        email=""
+        if ! $DRY_RUN && [ -t 0 ]; then
+            read -rp "  Work email for commits: " email
+        fi
+        if [ -n "$email" ]; then
+            git config -f "$work_local" user.email "$email"
+            ok "work email saved to $work_local"
+        else
+            warn "no work email, work commits would use the personal one. Set it: git config -f $work_local user.email <email>"
+        fi
+    fi
+    run mkdir -p "$HOME/git-work"
+    ok "$HOME/git-work"
+fi
 
 ###############################################################################
 info "Neovim"
