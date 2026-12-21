@@ -51,7 +51,7 @@ work() {
     print 'GitHub CLI profile: work'
     print 'Copilot home: ~/.copilot-work'
     print -r -- "Commit email: $email"
-    print -r -- "Copilot keyring: $(cat "${XDG_DATA_HOME:-$HOME/.local/share}/keyrings/default" 2>/dev/null || print unknown) (Seahorse)"
+    print -r -- "Copilot keyring: $(cat "${XDG_DATA_HOME:-$HOME/.local/share}/keyrings/default" 2>/dev/null || print unknown) (GNOME Keyring)"
     print 'Blocked programs:'
     local blocked
     for blocked in $work_blocked; do
@@ -89,7 +89,9 @@ if [[ -n $WORK_PROFILE ]]; then
         mkdir -p "$dir"
         for cmd in $work_blocked; do
             print -r -- "#!/bin/sh
-echo '$cmd is blocked in the work profile' >&2
+msg='$cmd is blocked in the work profile'
+# red on a terminal, plain text in pipes and logs
+if [ -t 2 ]; then printf '\\033[31m%s\\033[0m\\n' \"\$msg\" >&2; else echo \"\$msg\" >&2; fi
 exit 126" > "$dir/$cmd"
             chmod +x "$dir/$cmd"
             # the function wins in this shell even if PATH is reordered later
