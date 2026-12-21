@@ -72,6 +72,10 @@ GH_CONFIG_DIR=~/.config/gh-work gh auth login
   programs in `work_blocked`.
 - It needs `dbus-run-session`.
 
+With the work profile installed, typing `claude` under `~/git-work/` is refused
+in any shell, and `claude/settings.json` denies Claude Code access to
+`~/git-work/` and the work logins.
+
 This guards against mix-ups only. Both profiles are the same Linux user.
 
 ## Things the script only checks

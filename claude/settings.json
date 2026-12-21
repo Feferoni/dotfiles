@@ -6,6 +6,11 @@
   },
   "permissions": {
     "deny": [
+      "Read(~/git-work/**)",
+      "Edit(~/git-work/**)",
+      "Read(~/.config/gh-work/**)",
+      "Read(~/.copilot-work/**)",
+      "Read(~/.gitconfig-work.local)",
       "Read(~/.ssh/**)",
       "Read(~/.gnupg/**)",
       "Read(~/.aws/**)",

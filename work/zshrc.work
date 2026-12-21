@@ -78,6 +78,15 @@ work() {
     print
 }
 
+# Personal shells may run claude, but not from a directory under ~/git-work
+claude() {
+    if [[ ${PWD:A}/ == ${HOME:A}/git-work/* ]]; then
+        print_red 'claude is blocked under ~/git-work' >&2
+        return 126
+    fi
+    command claude "$@"
+}
+
 # Commands the work shell may not run. Add more names to the list.
 work_blocked=(claude)
 
