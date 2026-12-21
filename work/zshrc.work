@@ -28,6 +28,12 @@ work_pane_mark() {
 }
 
 work() {
+    # a second layer would drop the WORK marker while still in the first
+    if [[ -n $WORK_PROFILE ]]; then
+        print_yellow 'work: already in a work shell' >&2
+        return 1
+    fi
+
     local gh_config="${XDG_CONFIG_HOME:-$HOME/.config}/gh-work"
     local local_config="$HOME/.gitconfig-work.local" email
 

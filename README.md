@@ -18,6 +18,7 @@ The script is safe to re-run.
 | --------------- | ------------------------------------------------------------------- |
 | `-f`            | Replace files that already exist (the old one becomes `.bak.<time>`) |
 | `-n, --dry-run` | Only print what would happen                                        |
+| `-w, --work`    | Also set up the work profile                                        |
 
 Without `-f`, anything that already exists is left alone and reported. Links
 that already point into this repo, including ones left dangling after a file
@@ -49,6 +50,28 @@ holds credentials and history.
 Tools that aren't installed (kitty, ghostty and the X11 tools) are skipped.
 The script also clones oh-my-zsh and the tmux plugin manager, and installs the
 tmux plugins if a tmux server is running.
+
+## Work profile
+
+`./install.sh -w` links `work/zshrc.work` to `~/.zshrc.work` and
+`work/gitconfig-work` to `~/.gitconfig-work`, and creates `~/git-work/`. It asks
+for the work email and saves it in `~/.gitconfig-work.local`, which stays out of
+this repo.
+
+Log in to the work GitHub account once:
+
+```sh
+GH_CONFIG_DIR=~/.config/gh-work gh auth login
+```
+
+- Repos under `~/git-work/` use the work email and, over HTTPS, the work
+  account. SSH remotes still use your SSH key.
+- `work` opens a work shell, `exit` leaves it. It has its own `gh` login, zsh
+  history and Neovim shada, shows `WORK` in the tmux status bar, and blocks the
+  programs in `work_blocked`.
+- It needs `dbus-run-session`.
+
+This guards against mix-ups only. Both profiles are the same Linux user.
 
 ## Things the script only checks
 
