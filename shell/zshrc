@@ -151,6 +151,7 @@ bindkey '^H' backward-kill-word
 ######################################################################################
 setopt noincappendhistory
 setopt nosharehistory
+setopt ignoreeof      # Ctrl+D does not log out, use `exit`
 
 ######################################################################################
 ### Wsl specific stuff
