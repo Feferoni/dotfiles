@@ -7,6 +7,14 @@
             "command": 
             {
                 "action": "sendInput",
+                "input": "\u001b[105;5u"
+            },
+            "id": "User.sendInput.CtrlI"
+        },
+        {
+            "command": 
+            {
+                "action": "sendInput",
                 "input": "\u0017"
             },
             "id": "User.sendInput.817164EE"
@@ -18,6 +26,10 @@
     "defaultProfile": "{61c54bbd-c2c6-5271-96e7-009a87ff44bf}",
     "keybindings": 
     [
+        {
+            "id": "User.sendInput.CtrlI",
+            "keys": "ctrl+i"
+        },
         {
             "id": "User.sendInput.817164EE",
             "keys": "ctrl+backspace"

@@ -95,12 +95,15 @@ local function attach_path_filter_mappings(prompt_bufnr, map)
         end
     end, { desc = "Exclude pattern" })
 
-    map('i', '<C-i>', function()
+    -- Not through telescope's map(): it treats <C-i> and <Tab> as one key and
+    -- would drop its own <Tab> (select). They differ because tmux has
+    -- extended-keys on and the terminals send their own code for Ctrl+I
+    vim.keymap.set('i', '<C-i>', function()
         local input = vim.fn.input('Include pattern: ')
         if input ~= "" then
             filter_picker_by_path(prompt_bufnr, input, false)
         end
-    end, { desc = "Include pattern" })
+    end, { buffer = prompt_bufnr, desc = "Include pattern" })
 
     return true
 end

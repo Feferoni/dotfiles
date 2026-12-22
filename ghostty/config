@@ -1,1 +1,3 @@
 keybind = ctrl+backspace=text:\x1b\x7f
+# Ctrl+I as its own key, not Tab
+keybind = ctrl+i=text:\x1b[105;5u
