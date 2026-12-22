@@ -184,6 +184,27 @@ fi
 ######################################################################################
 ### Rebinds
 ######################################################################################
+# Emacs keys. zsh would otherwise pick vi keys because EDITOR contains "vi".
+# Must come before the other bindkey lines.
+bindkey -e
+
+bindkey '^[[1;5C' forward-word  # Ctrl+Right
+bindkey '^[[1;5D' backward-word # Ctrl+Left
+bindkey '^[[3~' delete-char     # Delete
+bindkey '^[[3;5~' kill-word     # Ctrl+Delete
+# Home and End, in the variants different terminals and tmux send
+for _key in '^[[H' '^[OH' '^[[1~'; do bindkey "$_key" beginning-of-line; done
+for _key in '^[[F' '^[OF' '^[[4~'; do bindkey "$_key" end-of-line; done
+unset _key
+
+# Up/Down search the history for what is already typed
+autoload -Uz up-line-or-beginning-search down-line-or-beginning-search
+zle -N up-line-or-beginning-search
+zle -N down-line-or-beginning-search
+for _key in '^[[A' '^[OA'; do bindkey "$_key" up-line-or-beginning-search; done
+for _key in '^[[B' '^[OB'; do bindkey "$_key" down-line-or-beginning-search; done
+unset _key
+
 bindkey '^o' kill-line
 bindkey '^b' clear-screen
 bindkey '\C-p' pwd_hist
