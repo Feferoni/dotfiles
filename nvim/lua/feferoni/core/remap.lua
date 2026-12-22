@@ -47,14 +47,17 @@ if vim.fn.has("nvim-0.13") == 1 then
 end
 
 -- Diagnostic keymaps
-vim.keymap.set('n', 'gp', function()
-    vim.diagnostic.goto_prev();
-    -- vim.diagnostic.jump({ count = -1 })
-end)
-vim.keymap.set('n', 'gn', function()
-    vim.diagnostic.goto_next();
-    -- vim.diagnostic.jump({ count = 1 })
-end)
+-- Ctrl+N / Ctrl+P: next / previous diagnostic, with its message in a float
+local function jump_diagnostic(count)
+    vim.diagnostic.jump({
+        count = count,
+        on_jump = function(_, bufnr)
+            vim.diagnostic.open_float({ bufnr = bufnr, scope = "cursor", focus = false })
+        end,
+    })
+end
+vim.keymap.set("n", "<C-n>", function() jump_diagnostic(1) end, { desc = "Next diagnostic" })
+vim.keymap.set("n", "<C-p>", function() jump_diagnostic(-1) end, { desc = "Previous diagnostic" })
 
 vim.keymap.set("n", "<leader>e", function()
     for _, win in ipairs(vim.api.nvim_list_wins()) do
