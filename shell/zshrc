@@ -89,7 +89,6 @@ export PATH=$HOME/bin:$PATH
 export PATH=$HOME/git/dotfiles/bin:$PATH
 command -v clang >/dev/null 2>&1 && export CC="$(command -v clang)"
 command -v clang++ >/dev/null 2>&1 && export CXX="$(command -v clang++)"
-export ZSH="$HOME/.oh-my-zsh"
 export BROWSER_PATH="firefox"
 export EDITOR=nvim
 export VISUAL=nvim
@@ -127,14 +126,26 @@ if [[ -z "$TMUX" && -z "$SOURCED_RC" ]]; then
         && source "$TINTED_SHELL_DIR/scripts/base16-rose-pine.sh"
 fi
 
-ZSH_THEME="gentoo"
+autoload -Uz compinit && compinit
 
-plugins=(
-    git
-    history-substring-search
-)
+# Prompt: user@host ~/path (branch*) $
+# `*` = unstaged changes, `+` = staged changes. vcs_info is built into zsh.
+setopt prompt_subst
+autoload -Uz vcs_info add-zsh-hook
+zstyle ':vcs_info:*' enable git
+zstyle ':vcs_info:git:*' check-for-changes true
+zstyle ':vcs_info:git:*' unstagedstr '%F{red}*'
+zstyle ':vcs_info:git:*' stagedstr '%F{yellow}+'
+# magenta parens, green branch, red `*`, yellow `+`; during a rebase etc. `|action` is yellow/red
+zstyle ':vcs_info:git:*' formats ' %F{magenta}(%F{green}%b%c%u%F{magenta})%f'
+zstyle ':vcs_info:git:*' actionformats ' %F{magenta}(%F{green}%b%F{yellow}|%F{red}%a%c%u%F{magenta})%f'
+add-zsh-hook precmd vcs_info
+PROMPT='%B%F{green}%n@%m%f %F{blue}%~%f${vcs_info_msg_0_} %F{blue}%(!.#.$)%f%b '
 
-source $ZSH/oh-my-zsh.sh
+# Same values oh-my-zsh used, so `history` and Ctrl+R keep working
+HISTFILE="$HOME/.zsh_history"
+HISTSIZE=50000
+SAVEHIST=10000
 
 # mise completion (after compinit): `mise run <tab>` lists the repo's tasks, `android:<tab>`
 # narrows them. Needs the `usage` tool from the global mise config (mise/config.toml).
