@@ -45,6 +45,21 @@ history_search_fzf() {
 }
 zle -N history_search_fzf
 
+# Same directory picker as fzf_cd in bashrc
+fzf_cd() {
+    local exclude=() name dir
+    for name in .snapshot .mozilla .vscode .cargo .git .thunderbird .npm; do
+        exclude+=(--exclude="$name")
+    done
+
+    dir=$(fd -H --type d . "$PWD" "${exclude[@]}" | fzf --height 100% --header "Navigate to: ")
+    if [[ -n "$dir" ]]; then
+        cd "$dir" && vcs_info # refresh the git part of the prompt
+    fi
+    zle reset-prompt
+}
+zle -N fzf_cd
+
 declare -a PWD_HISTORY
 PWD_HISTORY_SIZE=50
 
@@ -205,6 +220,12 @@ for _key in '^[[A' '^[OA'; do bindkey "$_key" up-line-or-beginning-search; done
 for _key in '^[[B' '^[OB'; do bindkey "$_key" down-line-or-beginning-search; done
 unset _key
 
+# PageUp/PageDown search the history for what is left of the cursor, as in bash
+bindkey '^[[5~' history-beginning-search-backward
+bindkey '^[[6~' history-beginning-search-forward
+
+bindkey '^q' fzf_cd
+bindkey -r '^s'    # no forward history search on Ctrl+S
 bindkey '^o' kill-line
 bindkey '^b' clear-screen
 bindkey '\C-p' pwd_hist
@@ -217,6 +238,7 @@ bindkey '^H' backward-kill-word
 setopt noincappendhistory
 setopt nosharehistory
 setopt ignoreeof # Ctrl+D does not log out, use `exit`
+setopt noflowcontrol # Ctrl+S/Ctrl+Q do not freeze the terminal, so Ctrl+Q can be bound
 
 ######################################################################################
 ### Wsl specific stuff
