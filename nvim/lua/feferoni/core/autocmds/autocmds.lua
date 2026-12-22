@@ -44,6 +44,11 @@ vim.api.nvim_create_autocmd('FileType', {
 vim.api.nvim_create_autocmd({ "BufWritePre" }, {
     pattern = { "*" },
     callback = function()
+        -- Trailing spaces mean something here: a line break in Markdown, and
+        -- unchanged or removed content in a patch
+        if vim.tbl_contains({ "markdown", "diff" }, vim.bo.filetype) then
+            return
+        end
         local save_cursor = vim.fn.getpos(".")
         vim.cmd([[%s/\s\+$//e]])
         vim.fn.setpos(".", save_cursor)
