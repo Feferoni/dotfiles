@@ -13,3 +13,6 @@
 [submodule "modules/tmux/tmux-pane-tree"]
 	path = modules/tmux/tmux-pane-tree
 	url = https://github.com/Feferoni/tmux-pane-tree.git
+[submodule "modules/nvim/friendly-snippets"]
+	path = modules/nvim/friendly-snippets
+	url = https://github.com/Feferoni/friendly-snippets.git

@@ -227,6 +227,8 @@ end
 return {
     'L3MON4D3/LuaSnip',
     event = "VeryLazy",
+    -- Must be on the runtimepath before the loader below looks for snippets
+    dependencies = { 'Feferoni/friendly-snippets' },
     config = function()
         local ls = require('luasnip')
         local types = require('luasnip.util.types')

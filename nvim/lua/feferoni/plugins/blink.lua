@@ -3,7 +3,12 @@ return {
         'saghen/blink.cmp',
         version = 'v0.14.2',
         dependencies = {
-            'rafamadriz/friendly-snippets',
+            {
+                -- My fork, a submodule of the dotfiles (date and time snippets removed).
+                -- ~/.config/nvim is a link into the repo, so resolve it first
+                'Feferoni/friendly-snippets',
+                dir = vim.fs.dirname(vim.fn.resolve(vim.fn.stdpath('config'))) .. '/modules/nvim/friendly-snippets',
+            },
             'L3MON4D3/LuaSnip',
         },
         event = "VeryLazy",
