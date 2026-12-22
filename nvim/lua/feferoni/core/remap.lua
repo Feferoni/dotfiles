@@ -83,6 +83,10 @@ vim.keymap.set("n", "<C-u>", "<C-u>zz")
 -- ctrl + c to escape insert mode
 vim.keymap.set("i", "<C-c>", "<Esc>")
 
+-- Ctrl+Backspace deletes the word before the cursor. Ghostty sends it as
+-- Alt+Backspace. remap, so that a buffer's own Ctrl+W mapping still applies
+vim.keymap.set({ "i", "c" }, "<M-BS>", "<C-w>", { remap = true })
+
 -- replace word your on
 -- replace word your on
 vim.keymap.set("n", "<leader>sr", [[:%s/\<<C-r><C-w>\>/<C-r><C-w>/gI<Left><Left><Left>]],
