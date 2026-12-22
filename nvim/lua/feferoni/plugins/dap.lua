@@ -38,12 +38,6 @@ vim.api.nvim_create_autocmd("FileType", {
         vim.schedule(function()
             ---@diagnostic disable-next-line: missing-fields
             vim.api.nvim_create_user_command('DebugBinary', find_binaries_and_debug, {})
-            vim.keymap.set("n", "<F5>", function()
-                vim.cmd("DebugBinary");
-                if vim.fn['NvimTreeClose'] ~= nil then
-                    vim.cmd('NvimTreeClose')
-                end
-            end)
             vim.keymap.set("n", "<F1>", ":lua require'dap'.step_into()<CR>")
             vim.keymap.set("n", "<F2>", ":lua require'dap'.step_over()<CR>")
             vim.keymap.set("n", "<F3>", ":lua require'dap'.step_out()<CR>")
@@ -218,8 +212,14 @@ return {
 
         dap.set_log_level('DEBUG')
 
+        -- Continues a running debug session. Without one, C, C++ and Zig files
+        -- ask which binary to debug
         vim.keymap.set("n", "<F5>", function()
-            vim.cmd([[lua require'dap'.continue()]])
+            if not dap.session() and vim.tbl_contains({ "c", "cpp", "zig" }, vim.bo.filetype) then
+                find_binaries_and_debug()
+            else
+                dap.continue()
+            end
             if vim.fn['NvimTreeClose'] ~= nil then
                 vim.cmd('NvimTreeClose')
             end
