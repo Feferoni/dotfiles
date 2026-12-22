@@ -2,7 +2,6 @@ vim.g.mapleader = " "
 
 -- Toggle wrap lines
 vim.keymap.set("n", "<F6>", ":set wrap!<cr>", { noremap = true, silent = true })
-vim.keymap.set('n', '<esc>', "<cmd>nohl<CR>", { noremap = true, silent = true })
 
 -- Move selected block, auto indent if moved to inside a if block
 vim.keymap.set("v", "J", ":m '>+1<CR>gv=gv")
@@ -120,7 +119,3 @@ vim.keymap.set({ "n", "v" }, "<leader>Y", [["+Y]])
 vim.keymap.set("n", "<leader>cfp", function()
     vim.fn.setreg("+", vim.fn.expand("%:p:h") .. "/")
 end, { desc = '[C]opy [F]ile [P]ath' })
-
-vim.keymap.set("n", "<leader>mn", function() vim.cmd("ObsidianNew") end, { desc = 'Obsidian [N]ew' })
-vim.keymap.set("n", "<leader>ms", function() vim.cmd("ObsidianSearch") end, { desc = 'Obsidian [S]earch' })
-vim.keymap.set("n", "<leader>mw", function() vim.cmd("ObsidianWorkspace") end, { desc = 'Obsidian [W]orkspace' })

@@ -439,7 +439,7 @@ return {
             local opts = {}
             opts.hidden = true
             opts.no_ignore_vcs = true
-            opts.cwd = '/repo/git/dotfiles/'
+            opts.cwd = vim.fn.expand('~/git/dotfiles')
             builtin.find_files(opts)
         end, { desc = '[S]earch [C]onfig' })
 
@@ -486,8 +486,6 @@ return {
                                 })
                             end
                         end
-
-                        P(commit) -- TODO: debug print, remove
 
                         vim.fn.setloclist(0, qf_entries)
 

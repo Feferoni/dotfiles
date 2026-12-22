@@ -9,6 +9,11 @@ return {
         },
         event = "VeryLazy",
         init = function()
+            -- Only vim-visual-multi needs this, and it is not loaded on 0.13
+            if vim.fn.has('nvim-0.13') == 1 then
+                return
+            end
+
             local function reapply_blink_keymaps()
                 local ok, apply = pcall(require, 'blink.cmp.keymap.apply')
                 if not ok then return end
