@@ -31,5 +31,8 @@
   "tui": "default",
   "theme": "auto",
   "editorMode": "vim",
-  "preferredNotifChannel": "terminal_bell"
+  "preferredNotifChannel": "terminal_bell",
+  "enabledPlugins": {
+    "lua-lsp@claude-plugins-official": true
+  }
 }
