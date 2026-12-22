@@ -107,11 +107,6 @@ vim.keymap.set("n", "<leader><leader>", function()
     vim.print("Resourced file")
 end)
 
-local copy_text_to_clipboard = function(text)
-    local command = 'printf "' .. text .. '" | xclip -selection clipboard'
-    vim.fn.system(command)
-end
-
 if require("feferoni.core.user_functions.wsl_check").is_wsl() then
     vim.keymap.set({ "n", "v" }, "<leader>y", ":w !clip.exe<CR><CR>")
 else
@@ -123,10 +118,7 @@ vim.keymap.set({ "n", "v" }, "<leader>Y", [["+Y]])
 
 
 vim.keymap.set("n", "<leader>cfp", function()
-    local path = require('plenary.path')
-    local current_file = path:new(vim.fn.expand('%:p'))
-    local current_folder = tostring(current_file:parent())
-    copy_text_to_clipboard(current_folder .. "/")
+    vim.fn.setreg("+", vim.fn.expand("%:p:h") .. "/")
 end, { desc = '[C]opy [F]ile [P]ath' })
 
 vim.keymap.set("n", "<leader>mn", function() vim.cmd("ObsidianNew") end, { desc = 'Obsidian [N]ew' })
