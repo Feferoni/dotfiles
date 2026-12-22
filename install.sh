@@ -52,7 +52,9 @@ link() {
         return
     fi
 
-    if [ -L "$dst" ] && [ "$(readlink -f "$dst")" = "$(readlink -f "$src")" ]; then
+    # -ef also matches when a parent directory of dst is a symlink into the repo,
+    # so dst is src itself. Replacing that would leave a link to itself.
+    if [ "$dst" -ef "$src" ]; then
         ok "$dst"
         return
     fi
