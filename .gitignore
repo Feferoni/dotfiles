@@ -2,7 +2,6 @@ nvim/plugin/*
 .luarc.json
 *.log
 nvim/lazy-lock.json
-vault/local/*
 # symlink created by install.sh
 bin/tmux-pane-tree
 # Copilot locks settings.json next to the file the link points at

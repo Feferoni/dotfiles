@@ -91,4 +91,3 @@ It does not install these, it prints how to get any that are missing:
 
 - `windows/KeyRebinds.ahk`: AutoHotkey script, run it from Windows.
 - `cmake/CMakeUserPresets.json`: user presets with a hidden `default` that exports `compile_commands.json`; copy it into a project that needs it.
-- `vault/`: notes.

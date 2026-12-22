@@ -4,7 +4,6 @@ return {
         version = 'v0.14.2',
         dependencies = {
             'rafamadriz/friendly-snippets',
-            -- 'epwalsh/obsidian.nvim',
             'L3MON4D3/LuaSnip',
         },
         event = "VeryLazy",
@@ -109,8 +108,6 @@ return {
                 },
                 per_filetype = {
                     markdown = { 'lsp', 'path', 'snippets' },
-                    -- Re-enable together with 'epwalsh/obsidian.nvim' above if I use it again:
-                    -- markdown = { 'lsp', 'path', 'snippets', 'obsidian', 'obsidian_new', 'obsidian_tags' },
                 },
                 providers = {
                     lsp = {
