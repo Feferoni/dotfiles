@@ -21,10 +21,16 @@ return {
                 sh = { 'shfmt' },
                 bash = { 'shfmt' },
             },
-            format_on_save = {
-                timeout_ms = 500,
-                lsp_fallback = true,
-            },
+            format_on_save = function(bufnr)
+                -- Without a .clang-format, clangd applies LLVM style, which would
+                -- reformat other people's files. <leader>f still formats them
+                local ft = vim.bo[bufnr].filetype
+                if (ft == 'c' or ft == 'cpp')
+                    and not vim.fs.root(bufnr, { '.clang-format', '_clang-format' }) then
+                    return
+                end
+                return { timeout_ms = 500, lsp_fallback = true }
+            end,
         })
 
         vim.keymap.set({ 'n', 'v' }, '<leader>f', function()
