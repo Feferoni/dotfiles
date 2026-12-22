@@ -73,9 +73,6 @@ end)
 vim.keymap.set('n', '<leader>ql', vim.diagnostic.setloclist)
 vim.keymap.set('n', '<leader>qh', vim.diagnostic.setqflist)
 
--- Lsp keymaps
-vim.keymap.set("n", "<leader>f", vim.lsp.buf.format)
-
 vim.keymap.set("n", "<leader>j", "<cmd>lnext<CR>zz")
 vim.keymap.set("n", "<leader>k", "<cmd>lprev<CR>zz")
 vim.keymap.set("n", "<leader><down>", "<cmd>cnext<CR>zz")

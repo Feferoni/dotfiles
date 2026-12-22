@@ -207,9 +207,6 @@ vim.api.nvim_create_autocmd('LspAttach', {
         nmap('n', '<leader>wl', function()
             print(vim.inspect(vim.lsp.buf.list_workspace_folders()))
         end, '[W]orkspace [L]ist Folders')
-        nmap('n', '<leader>f', function()
-            vim.lsp.buf.format { async = true }
-        end, '[F]ormat file')
         nmap('n', 'gh', '<cmd>SwitchSourceHeader<cr>', '[G]oto [H]eader <-> source')
         nmap('n', 'sh', function()
             vim.cmd([[ShowHeirarchy]])
