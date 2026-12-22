@@ -94,8 +94,18 @@ export EDITOR=nvim
 export VISUAL=nvim
 export ANDROID_HOME="$HOME/Android/Sdk"
 export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$PATH"
-# mise: per-repo tool versions, env and tasks (after PATH edits so its tools come first)
-[[ -x "$HOME/.local/bin/mise" ]] && eval "$("$HOME/.local/bin/mise" activate zsh)"
+
+# mise is not loaded by default (activating it costs ~140ms per shell). The first time
+# you type `mise` in a shell, this function activates mise there (tools on PATH,
+# switching on cd, [env] loading), replaces itself with mise's own wrapper and then
+# runs your command.
+if [[ -x "$HOME/.local/bin/mise" ]]; then
+    mise() {
+        unfunction mise
+        eval "$("$HOME/.local/bin/mise" activate zsh)"
+        mise "$@"
+    }
+fi
 
 ######################################################################################
 ### Aliases

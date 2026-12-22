@@ -293,3 +293,17 @@ command -v clang++ >/dev/null 2>&1 && export CXX="$(command -v clang++)"
 # PATH variable
 #####################################################
 export PATH="$HOME/git/dotfiles/bin:$PATH"
+
+#####################################################
+# mise
+#####################################################
+# Not loaded by default (activating it costs ~140ms per shell). The first time you
+# type `mise` in a shell, this function activates mise there (tools on PATH, switching
+# on cd, [env] loading), replaces itself with mise's own wrapper and runs your command.
+if [ -x "$HOME/.local/bin/mise" ]; then
+    mise() {
+        unset -f mise
+        eval "$("$HOME/.local/bin/mise" activate bash)"
+        mise "$@"
+    }
+fi
