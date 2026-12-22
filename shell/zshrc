@@ -163,6 +163,16 @@ fi
 
 autoload -Uz compinit && compinit
 
+# Tab completion, as oh-my-zsh had it: either case matches, part of a word is
+# enough, and a second Tab opens a menu to move around in
+setopt complete_in_word always_to_end
+zstyle ':completion:*' menu select
+zstyle ':completion:*' matcher-list 'm:{[:lower:][:upper:]}={[:upper:][:lower:]}' 'r:|=*' 'l:|=* r:|=*'
+# If nothing matches, allow typos: one per three characters typed, at most two
+zstyle ':completion:*' completer _complete _approximate
+zstyle -e ':completion:*:approximate:*' max-errors \
+    'reply=( $(( ($#PREFIX + $#SUFFIX) / 3 < 2 ? ($#PREFIX + $#SUFFIX) / 3 : 2 )) )'
+
 # Prompt: user@host ~/path (branch*) $
 # `*` = unstaged changes, `+` = staged changes. vcs_info is built into zsh.
 setopt prompt_subst
