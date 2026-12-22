@@ -324,6 +324,9 @@ return {
                 },
                 find_files = {
                     debounce = 200,
+                    find_command = function()
+                        return { 'fd', '--type', 'f', '--color', 'never', '--no-ignore-vcs' }
+                    end,
                     path_display = filenameFirst,
                     file_sorter = make_file_type_sorter,
                     entry_maker = filename_first_ordinal(make_entry.gen_from_file({})),
