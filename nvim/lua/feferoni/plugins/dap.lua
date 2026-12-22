@@ -49,7 +49,6 @@ vim.api.nvim_create_autocmd("FileType", {
             vim.keymap.set("n", "<F3>", ":lua require'dap'.step_out()<CR>")
             vim.keymap.set("n", "<F4>", ":lua require'dap'.continue()<CR>")
             vim.keymap.set("n", "<leader>dr", ":lua require'dap'.repl.open()<CR>")
-            vim.keymap.set("n", "<leader>td", ":lua require'dap-go'.debug_test()<CR>")
         end)
     end,
 })
@@ -65,7 +64,6 @@ return {
         'nvim-neotest/nvim-nio',
         'theHamsta/nvim-dap-virtual-text',
         'nvim-telescope/telescope-dap.nvim',
-        'leoluz/nvim-dap-go',
     },
     config = function()
         require("mason").setup()
@@ -136,7 +134,6 @@ return {
         })
 
         require("nvim-dap-virtual-text").setup()
-        require("dap-go").setup()
         require("dapui").setup({
             controls = {
                 element = "repl",
@@ -235,6 +232,5 @@ return {
         vim.keymap.set("n", "<F3>", ":lua require'dap'.step_out()<CR>")
         vim.keymap.set("n", "<F4>", ":lua require'dap'.continue()<CR>")
         vim.keymap.set("n", "<leader>dr", ":lua require'dap'.repl.open()<CR>")
-        vim.keymap.set("n", "<leader>td", ":lua require'dap-go'.debug_test()<CR>")
     end
 }
