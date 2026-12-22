@@ -87,8 +87,8 @@ export PATH=$PATH:/usr/local/go/bin
 export PATH=$HOME/go/bin:$PATH
 export PATH=$HOME/bin:$PATH
 export PATH=$HOME/git/dotfiles/bin:$PATH
-command -v clang >/dev/null 2>&1 && export CC="$(command -v clang)"
-command -v clang++ >/dev/null 2>&1 && export CXX="$(command -v clang++)"
+command -v clang > /dev/null 2>&1 && export CC="$(command -v clang)"
+command -v clang++ > /dev/null 2>&1 && export CXX="$(command -v clang++)"
 export BROWSER_PATH="firefox"
 export EDITOR=nvim
 export VISUAL=nvim
@@ -110,6 +110,16 @@ if ! command -v bat &> /dev/null && command -v batcat &> /dev/null; then
 fi
 
 alias sb='source ~/.zshrc'
+
+# Coloured ls: dirs, executables, symlinks etc. get their own colours from $LS_COLORS
+alias ls='ls --color=auto'
+if [[ -z "$LS_COLORS" ]] && command -v dircolors > /dev/null; then
+    if [[ -f "$HOME/.dircolors" ]]; then
+        source <(dircolors -b "$HOME/.dircolors")
+    else
+        source <(dircolors -b)
+    fi
+fi
 
 ######################################################################################
 ### Themes
@@ -149,8 +159,16 @@ SAVEHIST=10000
 
 # mise completion (after compinit): `mise run <tab>` lists the repo's tasks, `android:<tab>`
 # narrows them. Needs the `usage` tool from the global mise config (mise/config.toml).
-if [[ -x "$HOME/.local/bin/mise" ]] && (( $+commands[usage] )); then
-    eval "$("$HOME/.local/bin/mise" completion zsh)"
+# Generating the completion starts mise (~70ms), so do it lazily: `mise` is registered
+# with a stub that, the first time you press tab on a mise command, loads the real
+# completion (which registers itself and replaces this stub) and completes with it.
+if [[ -x "$HOME/.local/bin/mise" ]] && command -v usage > /dev/null; then
+    _mise_lazy_complete() {
+        unfunction _mise_lazy_complete
+        eval "$("$HOME/.local/bin/mise" completion zsh)"
+        _mise "$@"
+    }
+    compdef _mise_lazy_complete mise
 fi
 
 ######################################################################################
@@ -167,7 +185,7 @@ bindkey '^H' backward-kill-word
 ######################################################################################
 setopt noincappendhistory
 setopt nosharehistory
-setopt ignoreeof      # Ctrl+D does not log out, use `exit`
+setopt ignoreeof # Ctrl+D does not log out, use `exit`
 
 ######################################################################################
 ### Wsl specific stuff
