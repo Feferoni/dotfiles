@@ -1,6 +1,10 @@
 local function get_theme_path()
-    local config_path = vim.fn.isdirectory("/repo/.config") == 1 and "/repo/.config" or vim.fn.expand("~/.config")
-    return config_path .. "/tinted-theming/set_theme.lua"
+    -- $XDG_CONFIG_HOME if it is set and not empty, otherwise ~/.config
+    local config_home = vim.env.XDG_CONFIG_HOME
+    if config_home == nil or config_home == '' then
+        config_home = vim.fn.expand('~/.config')
+    end
+    return config_home .. "/tinted-theming/set_theme.lua"
 end
 
 local function set_color_scheme()
@@ -13,13 +17,14 @@ local function set_color_scheme()
     end
 
     vim.api.nvim_set_hl(0, "MatchParen", { fg = "#f0f0f0", bg = "#404040", bold = true })
-    vim.api.nvim_set_hl(0, "Normal", { bg = "none" })
-    vim.api.nvim_set_hl(0, "NormalNC", { bg = "none" })
+    -- Transparent backgrounds. nvim_set_hl replaces a whole group, so start from
+    -- the theme's definition to keep its text colour
+    for _, group in ipairs({ "Normal", "NormalNC", "LineNr", "NonText", "SignColumn", "VertSplit" }) do
+        local hl = vim.api.nvim_get_hl(0, { name = group, link = false })
+        hl.bg, hl.ctermbg = nil, nil
+        vim.api.nvim_set_hl(0, group, hl)
+    end
     vim.api.nvim_set_hl(0, "EndOfBuffer", { bg = "none", fg = "none", })
-    vim.api.nvim_set_hl(0, "LineNr", { bg = "none" })
-    vim.api.nvim_set_hl(0, "NonText", { bg = "none" })
-    vim.api.nvim_set_hl(0, "SignColumn", { bg = "none" })
-    vim.api.nvim_set_hl(0, "VertSplit", { bg = "none" })
 end
 
 return {
