@@ -112,6 +112,7 @@ ok "submodules initialised"
 info "Shell"
 link shell/zshrc  "$HOME/.zshrc"
 link shell/bashrc "$HOME/.bashrc"
+link shell/profile "$HOME/.profile"
 
 ###############################################################################
 info "git / tmux"

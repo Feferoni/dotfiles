@@ -1,0 +1,13 @@
+# ~/.profile: read by the graphical session at login, so what is set here reaches
+# every program started from the desktop. zsh does not read it itself; shell
+# settings belong in zshrc. Keep it plain sh.
+
+export PATH="$HOME/bin:$HOME/.local/bin:$PATH"
+
+# bash login shells read this file and not .bashrc. Only for interactive bash:
+# zsh, the desktop login's sh and bash scripts skip it
+if [ -n "$BASH_VERSION" ]; then
+    case $- in
+        *i*) [ -f "$HOME/.bashrc" ] && . "$HOME/.bashrc" ;;
+    esac
+fi
