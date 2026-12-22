@@ -203,6 +203,10 @@ fi
 # Must come before the other bindkey lines.
 bindkey -e
 
+# Words end at any symbol (_ - / . and so on), as with oh-my-zsh. Used by the word
+# motions and deletions below
+WORDCHARS=''
+
 bindkey '^[[1;5C' forward-word  # Ctrl+Right
 bindkey '^[[1;5D' backward-word # Ctrl+Left
 bindkey '^[[3~' delete-char     # Delete
