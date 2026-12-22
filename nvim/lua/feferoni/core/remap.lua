@@ -116,10 +116,10 @@ if require("feferoni.core.user_functions.wsl_check").is_wsl() then
     vim.keymap.set({ "n", "v" }, "<leader>y", ":w !clip.exe<CR><CR>")
 else
     vim.keymap.set({ "n" }, "<leader>y", [["+y]])
-    vim.keymap.set({ "n", "v" }, "<leader>Y", [["+Y]])
 end
-vim.keymap.set({ "n", "v" }, "yy", [["+yy"]], {})
-vim.keymap.set("n", "<leader>Y", [["+Y]])
+vim.keymap.set("n", "yy", [["+yy]])
+vim.keymap.set("x", "yy", [["+y]])
+vim.keymap.set({ "n", "v" }, "<leader>Y", [["+Y]])
 
 
 vim.keymap.set("n", "<leader>cfp", function()
