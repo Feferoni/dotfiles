@@ -114,6 +114,16 @@ if native_progress then
     })
 end
 
+-- Save all files once a rename has been applied. vim.lsp.buf.rename() returns
+-- before the server has answered, so saving right after it is too early
+local apply_rename = vim.lsp.handlers['textDocument/rename']
+vim.lsp.handlers['textDocument/rename'] = function(err, result, ...)
+    apply_rename(err, result, ...)
+    if result and not err then
+        vim.cmd('wa')
+    end
+end
+
 vim.api.nvim_create_autocmd('LspAttach', {
     desc = 'Sets up keybinds for when a file is attached to a LSP',
     group = vim.api.nvim_create_augroup('UserLspConfig', {}),
@@ -139,12 +149,9 @@ vim.api.nvim_create_autocmd('LspAttach', {
             vim.keymap.set(mode, keys, func, opts)
         end
 
-        nmap('n', 'rn', function()
-            vim.lsp.buf.rename()
-            vim.cmd("wa")
-        end, '[R]e[n]ame')
+        nmap('n', 'nn', vim.lsp.buf.rename, '[N]ew[N]ame (Rename)')
 
-        nmap('n', 'ca', vim.lsp.buf.code_action, '[C]ode [A]ction')
+        nmap('n', '<leader>ca', vim.lsp.buf.code_action, '[C]ode [A]ction')
         nmap('n', 'gd', vim.lsp.buf.definition, '[G]oto [D]efinition')
         nmap('n', 'gi', vim.lsp.buf.implementation, '[G]oto [I]mplementation')
         nmap('n', '<leader>i', function()
