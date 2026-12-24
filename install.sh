@@ -200,6 +200,18 @@ link_if_cmd xbindkeys x11/xbindkeysrc "$HOME/.xbindkeysrc"
 link_if_cmd startx   x11/xinitrc    "$HOME/.xinitrc"
 
 ###############################################################################
+info "GNOME settings"
+# Not files that can be linked, so they are set on each run.
+# Skipped without a desktop session, where gsettings changes may not be saved.
+if [ -n "${DBUS_SESSION_BUS_ADDRESS:-}" ] && [[ "${XDG_CURRENT_DESKTOP:-}" == *GNOME* ]]; then
+    # Do Not Disturb: notifications are only listed under the clock
+    run gsettings set org.gnome.desktop.notifications show-banners false
+    ok "do not disturb on"
+else
+    ok "not in a GNOME session, skipping"
+fi
+
+###############################################################################
 info "mise"
 # Global tools (usage, for mise's shell completion).
 link_if_cmd mise mise/config.toml "$CONFIG/mise/config.toml"
