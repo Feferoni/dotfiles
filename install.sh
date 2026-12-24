@@ -113,6 +113,7 @@ info "Shell"
 link shell/zshrc  "$HOME/.zshrc"
 link shell/bashrc "$HOME/.bashrc"
 link shell/profile "$HOME/.profile"
+link shell/zprofile "$HOME/.zprofile"
 
 ###############################################################################
 info "git / tmux"

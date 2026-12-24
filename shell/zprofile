@@ -1,0 +1,3 @@
+# ~/.zprofile: read by zsh login shells. A GNOME Wayland session starts through
+# the login shell, which does not read ~/.profile on its own, so load it here.
+[[ -r "$HOME/.profile" ]] && emulate sh -c 'source "$HOME/.profile"'

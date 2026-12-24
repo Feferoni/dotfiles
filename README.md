@@ -29,6 +29,7 @@ was moved, are re-pointed automatically.
 | In the repo                               | On the machine                                   |
 | ----------------------------------------- | ------------------------------------------------ |
 | `shell/zshrc`, `shell/bashrc`             | `~/.zshrc`, `~/.bashrc`                          |
+| `shell/profile`, `shell/zprofile`         | `~/.profile`, `~/.zprofile`                      |
 | `git/gitconfig`                           | `~/.gitconfig`                                   |
 | `tmux/tmux.conf`                          | `~/.tmux.conf`                                   |
 | `nvim/`                                   | `~/.config/nvim`                                 |
