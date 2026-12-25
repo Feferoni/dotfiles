@@ -33,9 +33,10 @@ was moved, are re-pointed automatically.
 | `git/gitconfig`                           | `~/.gitconfig`                                   |
 | `tmux/tmux.conf`                          | `~/.tmux.conf`                                   |
 | `nvim/`                                   | `~/.config/nvim`                                 |
-| `hypr/`                                   | `~/.config/hypr/`                                |
-| `waybar/style.css`                        | `~/.config/waybar/style.css`                     |
-| `fuzzel/fuzzel.ini`, `mako/config`        | `~/.config/fuzzel/`, `~/.config/mako/`           |
+| `linux/hypr/`                             | `~/.config/hypr/`                                |
+| `linux/waybar/style.css`                  | `~/.config/waybar/style.css`                     |
+| `linux/fuzzel/fuzzel.ini`                 | `~/.config/fuzzel/fuzzel.ini`                    |
+| `linux/mako/config`                       | `~/.config/mako/config`                          |
 | `modules/tinted-theming/tinted-shell`     | `~/.config/tinted-shell`                         |
 | `kitty/kitty.conf`, `ghostty/config`      | `~/.config/kitty/`, `~/.config/ghostty/`         |
 | `python/yapf/style`                       | `~/.config/yapf/style`                           |
@@ -43,7 +44,7 @@ was moved, are re-pointed automatically.
 | `copilot/settings.json`                   | `~/.copilot/settings.json`                       |
 | `claude/*`                                | `~/.claude/*`, entry by entry                    |
 | `tmux-pane-tree` (from its submodule)     | `bin/` in this repo, which is on `PATH`          |
-| `x11/*`                                   | `~/.Xmodmap`, `~/.xbindkeysrc`, `~/.xinitrc`     |
+| `linux/x11/*`                             | `~/.Xmodmap`, `~/.xbindkeysrc`, `~/.xinitrc`     |
 | `windows/windows-terminal/settings.json`  | Windows Terminal's `LocalState/settings.json`    |
 
 Everything is a symlink except the Windows Terminal settings, which are copied

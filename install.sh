@@ -195,9 +195,9 @@ fi
 
 ###############################################################################
 info "X11 (native Linux only)"
-link_if_cmd xmodmap  x11/Xmodmap    "$HOME/.Xmodmap"
-link_if_cmd xbindkeys x11/xbindkeysrc "$HOME/.xbindkeysrc"
-link_if_cmd startx   x11/xinitrc    "$HOME/.xinitrc"
+link_if_cmd xmodmap  linux/x11/Xmodmap    "$HOME/.Xmodmap"
+link_if_cmd xbindkeys linux/x11/xbindkeysrc "$HOME/.xbindkeysrc"
+link_if_cmd startx   linux/x11/xinitrc    "$HOME/.xinitrc"
 
 ###############################################################################
 info "GNOME settings"
@@ -221,11 +221,11 @@ fi
 
 ###############################################################################
 info "Hyprland"
-link_if_cmd Hyprland hypr/hyprland.conf "$CONFIG/hypr/hyprland.conf"
-link_if_cmd hyprlock hypr/hyprlock.conf "$CONFIG/hypr/hyprlock.conf"
-link_if_cmd waybar   waybar/style.css   "$CONFIG/waybar/style.css"
-link_if_cmd fuzzel   fuzzel/fuzzel.ini  "$CONFIG/fuzzel/fuzzel.ini"
-link_if_cmd mako     mako/config        "$CONFIG/mako/config"
+link_if_cmd Hyprland linux/hypr/hyprland.conf "$CONFIG/hypr/hyprland.conf"
+link_if_cmd hyprlock linux/hypr/hyprlock.conf "$CONFIG/hypr/hyprlock.conf"
+link_if_cmd waybar   linux/waybar/style.css   "$CONFIG/waybar/style.css"
+link_if_cmd fuzzel   linux/fuzzel/fuzzel.ini  "$CONFIG/fuzzel/fuzzel.ini"
+link_if_cmd mako     linux/mako/config        "$CONFIG/mako/config"
 
 ###############################################################################
 info "mise"
