@@ -6,6 +6,7 @@
 #   ./install.sh -f         also replace files that already exist
 #   ./install.sh --dry-run  only print what would happen
 #   ./install.sh -w         also set up the work profile (-w or --work)
+#   ./install.sh -k         also fetch the keyboard repos (-k or --keyboards)
 #
 # Symlinks that already point somewhere inside this repo (including ones left
 # broken after a file was moved here) are re-pointed automatically.
@@ -20,12 +21,14 @@ STAMP="$(date +%Y%m%d-%H%M%S)"
 DRY_RUN=false
 FORCE=false
 WORK=false
+KEYBOARDS=false
 
 for arg in "$@"; do
     case "$arg" in
         -n|--dry-run) DRY_RUN=true ;;
         -f|--force) FORCE=true ;;
         -w|--work) WORK=true ;;
+        -k|--keyboards) KEYBOARDS=true ;;
         -h|--help) sed -n '2,15p' "$0"; exit 0 ;;
         *) echo "Unknown argument: $arg" >&2; exit 1 ;;
     esac
@@ -107,6 +110,29 @@ info "Submodules"
 run git -C "$DOTFILES" submodule sync --recursive
 run git -C "$DOTFILES" submodule update --init --recursive
 ok "submodules initialised"
+
+# The keyboard repos are large and only needed where the keyboards are edited, so
+# .gitmodules has "update = none" for them and the command above skips them.
+# fetch_keyboard <name> <branch>
+fetch_keyboard() {
+    local path="modules/keyboards/$1"
+    if [ -e "$DOTFILES/$path/.git" ]; then
+        ok "$path"
+        return
+    fi
+    # --checkout overrides "update = none". No --recursive: QMK's own submodules
+    # are only needed to build it (make git-submodule).
+    run git -C "$DOTFILES" submodule update --init --checkout --depth 1 "$path"
+    # Leave it on a branch, so that keymap changes can be committed and pushed
+    run git -C "$DOTFILES/$path" switch "$2"
+    ok "$path"
+}
+
+if $KEYBOARDS; then
+    info "Keyboards"
+    fetch_keyboard lily58-zmk main
+    fetch_keyboard qmk_firmware master
+fi
 
 ###############################################################################
 info "Shell"

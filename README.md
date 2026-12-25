@@ -19,6 +19,7 @@ The script is safe to re-run.
 | `-f`            | Replace files that already exist (the old one becomes `.bak.<time>`) |
 | `-n, --dry-run` | Only print what would happen                                        |
 | `-w, --work`    | Also set up the work profile                                        |
+| `-k, --keyboards` | Also fetch the keyboard repos in `modules/keyboards/`             |
 
 Without `-f`, anything that already exists is left alone and reported. Links
 that already point into this repo, including ones left dangling after a file
@@ -57,6 +58,21 @@ holds credentials and history.
 Tools that aren't installed (kitty, ghostty and the X11 tools) are skipped.
 The script also clones oh-my-zsh and the tmux plugin manager, and installs the
 tmux plugins if a tmux server is running.
+
+## Keyboards
+
+`./install.sh -k` fetches the firmware repos into `modules/keyboards/` as
+shallow clones. They are skipped otherwise.
+
+- `lily58-zmk`: ZMK config for the wireless Lily58. GitHub Actions builds the
+  firmware on push. Edit the keymap with
+  [Keymap Editor](https://nickcoutsos.github.io/keymap-editor/) using its file
+  system source (Chrome), then commit and push here.
+- `qmk_firmware`: QMK fork. The keymap is in `keyboards/lily58/keymaps/olle/`.
+  Building needs QMK's own submodules: `make git-submodule`.
+
+`./build-keyboards.sh [zmk|qmk]` builds the firmware into `build/keyboards/`
+using containers (`sudo apt install podman`). `-u` updates ZMK first.
 
 ## Work profile
 

@@ -16,3 +16,15 @@
 [submodule "modules/nvim/friendly-snippets"]
 	path = modules/nvim/friendly-snippets
 	url = https://github.com/Feferoni/friendly-snippets.git
+[submodule "modules/keyboards/lily58-zmk"]
+	path = modules/keyboards/lily58-zmk
+	url = https://github.com/Feferoni/lily58-wireless-view-zmk-config.git
+	branch = main
+	shallow = true
+	update = none
+[submodule "modules/keyboards/qmk_firmware"]
+	path = modules/keyboards/qmk_firmware
+	url = https://github.com/Feferoni/qmk_firmware.git
+	branch = master
+	shallow = true
+	update = none

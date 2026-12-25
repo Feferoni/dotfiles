@@ -6,3 +6,5 @@ nvim/lazy-lock.json
 bin/tmux-pane-tree
 # Copilot locks settings.json next to the file the link points at
 copilot/*.lock
+# firmware from build-keyboards.sh
+/build/
