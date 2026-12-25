@@ -226,6 +226,11 @@ link_if_cmd hyprlock linux/hypr/hyprlock.conf "$CONFIG/hypr/hyprlock.conf"
 link_if_cmd waybar   linux/waybar/style.css   "$CONFIG/waybar/style.css"
 link_if_cmd fuzzel   linux/fuzzel/fuzzel.ini  "$CONFIG/fuzzel/fuzzel.ini"
 link_if_cmd mako     linux/mako/config        "$CONFIG/mako/config"
+# hyprland.conf sources this, and reports an error if it is missing
+if command -v Hyprland >/dev/null 2>&1 && [ ! -e "$CONFIG/hypr/local.conf" ]; then
+    run mkdir -p "$CONFIG/hypr"
+    run touch "$CONFIG/hypr/local.conf"
+fi
 
 ###############################################################################
 info "mise"
