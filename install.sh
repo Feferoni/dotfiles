@@ -220,6 +220,14 @@ else
 fi
 
 ###############################################################################
+info "Hyprland"
+link_if_cmd Hyprland hypr/hyprland.conf "$CONFIG/hypr/hyprland.conf"
+link_if_cmd hyprlock hypr/hyprlock.conf "$CONFIG/hypr/hyprlock.conf"
+link_if_cmd waybar   waybar/style.css   "$CONFIG/waybar/style.css"
+link_if_cmd fuzzel   fuzzel/fuzzel.ini  "$CONFIG/fuzzel/fuzzel.ini"
+link_if_cmd mako     mako/config        "$CONFIG/mako/config"
+
+###############################################################################
 info "mise"
 # Global tools (usage, for mise's shell completion).
 link_if_cmd mise mise/config.toml "$CONFIG/mise/config.toml"

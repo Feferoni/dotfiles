@@ -1,0 +1,74 @@
+#!/usr/bin/env bash
+# Writes the colours of the current base16 theme for the Hyprland desktop and
+# reloads whatever is running. Called by the base16-hyprland.sh hook in
+# tinted-shell; also safe to run by hand.
+set -euo pipefail
+
+dir="${XDG_CONFIG_HOME:-$HOME/.config}/tinted-theming"
+theme="${1:-$dir/base16_shell_theme}"
+[ -r "$theme" ] || { echo "no theme script at $theme" >&2; exit 1; }
+mkdir -p "$dir"
+
+# hex <colorNN> -> rrggbb, from lines like: color00="19/17/24" # Base 00
+hex() {
+    local v
+    v=$(sed -n "s|^$1=\"\([0-9a-fA-F]\{2\}\)/\([0-9a-fA-F]\{2\}\)/\([0-9a-fA-F]\{2\}\)\".*|\1\2\3|p" "$theme")
+    [ -n "$v" ] || { echo "no $1 in $theme" >&2; return 1; }
+    printf '%s' "$v"
+}
+
+base00=$(hex color00); base01=$(hex color18); base02=$(hex color19)
+base04=$(hex color20); base05=$(hex color07); base08=$(hex color01)
+base09=$(hex color16); base0A=$(hex color03); base0D=$(hex color04)
+base0B=$(hex color02); base0C=$(hex color06); base0E=$(hex color05)
+names="base00 base01 base02 base04 base05 base08 base09 base0A base0B base0C base0D base0E"
+
+# The include lines of fuzzel, mako and Hyprland cannot use XDG_CONFIG_HOME, so
+# they read from ~/.config. Link the files there when the two differ.
+fixed="$HOME/.config/tinted-theming"
+mkdir -p "$fixed"
+
+changed=false
+# write <file>: replaces it with stdin, only if the content differs
+write() {
+    local new
+    new=$(cat)
+    if [ ! -f "$dir/$1" ] || [ "$new" != "$(cat "$dir/$1")" ]; then
+        printf '%s\n' "$new" > "$dir/$1"
+        changed=true
+    fi
+    [ "$dir" -ef "$fixed" ] || ln -sfn "$dir/$1" "$fixed/$1"
+}
+
+write hypr-colors.conf < <(for n in $names; do echo "\$$n = rgb(${!n})"; done)
+write waybar-colors.css < <(for n in $names; do echo "@define-color $n #${!n};"; done)
+write fuzzel-colors.ini <<END
+[colors]
+background=${base00}ff
+text=${base05}ff
+prompt=${base04}ff
+input=${base05}ff
+match=${base0A}ff
+selection=${base02}ff
+selection-text=${base05}ff
+selection-match=${base0A}ff
+border=${base0D}ff
+END
+write mako-colors <<END
+background-color=#$base01
+text-color=#$base05
+border-color=#$base0D
+progress-color=over #$base02
+
+[urgency=critical]
+border-color=#$base08
+default-timeout=0
+END
+
+# Reload only on a change: this runs every time a shell starts. Failures are
+# ignored, as none of these may be running.
+if $changed; then
+    if command -v hyprctl >/dev/null; then hyprctl -i 0 reload >/dev/null 2>&1 || true; fi
+    pkill -USR2 -x waybar || true
+    if command -v makoctl >/dev/null; then makoctl reload >/dev/null 2>&1 || true; fi
+fi

@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# Shows the Hyprland shortcuts that have a description, in a searchable list.
+# Type to filter, Esc closes.
+set -euo pipefail
+
+{
+    hyprctl binds -j | jq -r '
+        def mods: . as $m
+            | [[64, "Super"], [4, "Ctrl"], [1, "Shift"], [8, "Alt"]]
+            | map(select((($m / .[0]) | floor) % 2 == 1) | .[1]);
+        def name: {"mouse:272": "Left drag", "mouse:273": "Right drag"}[.] // .;
+        .[] | select(.has_description)
+            | [((.modmask | mods) + [.key | name] | join("+")), .description]
+            | @tsv'
+    printf '%s\t%s\n' "Super+Space" "Switch Swedish / US layout" \
+        "Three-finger swipe" "Switch workspace"
+} | awk -F'\t' '{ printf "%-24s %s\n", $1, $2 }' |
+    fuzzel --dmenu --prompt "Shortcuts  " --width 62 --lines 20 \
+        --font "JetBrainsMono Nerd Font Mono:size=16" >/dev/null || true

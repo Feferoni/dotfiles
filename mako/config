@@ -1,0 +1,4 @@
+default-timeout=5000
+
+# Colours from the base16 theme, written by bin/base16-desktop
+include=~/.config/tinted-theming/mako-colors

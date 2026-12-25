@@ -33,6 +33,9 @@ was moved, are re-pointed automatically.
 | `git/gitconfig`                           | `~/.gitconfig`                                   |
 | `tmux/tmux.conf`                          | `~/.tmux.conf`                                   |
 | `nvim/`                                   | `~/.config/nvim`                                 |
+| `hypr/`                                   | `~/.config/hypr/`                                |
+| `waybar/style.css`                        | `~/.config/waybar/style.css`                     |
+| `fuzzel/fuzzel.ini`, `mako/config`        | `~/.config/fuzzel/`, `~/.config/mako/`           |
 | `modules/tinted-theming/tinted-shell`     | `~/.config/tinted-shell`                         |
 | `kitty/kitty.conf`, `ghostty/config`      | `~/.config/kitty/`, `~/.config/ghostty/`         |
 | `python/yapf/style`                       | `~/.config/yapf/style`                           |
