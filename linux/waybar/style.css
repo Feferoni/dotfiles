@@ -12,7 +12,7 @@
 }
 
 window#waybar {
-    background: @base00;
+    background: transparent; /* the wallpaper shows behind the bar */
     color: @base05;
 }
 
@@ -40,12 +40,13 @@ window#waybar {
 }
 
 /* One theme colour per item, dark text on it. The colours follow base16. */
-#pulseaudio, #network, #power-profiles-daemon, #cpu, #memory, #temperature,
+#pulseaudio, #bluetooth, #network, #power-profiles-daemon, #cpu, #memory, #temperature,
 #backlight, #battery, #clock, #tray, #idle_inhibitor, #language, #keyboard-state, #mpd {
     margin: 0 2px;
 }
 
 .modules-right > widget > #pulseaudio,
+.modules-right > widget > #bluetooth,
 .modules-right > widget > #clock          { background: @base0D; color: @base00; }
 .modules-right > widget > #network,
 .modules-right > widget > #battery        { background: @base0B; color: @base00; }
@@ -65,4 +66,9 @@ window#waybar {
 
 #workspaces button.urgent {
     color: @base08;
+}
+
+/* Without a bar background this needs its own, to stay readable */
+#workspaces {
+    background: @base00;
 }

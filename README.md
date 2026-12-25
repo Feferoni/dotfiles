@@ -35,6 +35,7 @@ was moved, are re-pointed automatically.
 | `nvim/`                                   | `~/.config/nvim`                                 |
 | `linux/hypr/`                             | `~/.config/hypr/`                                |
 | `linux/waybar/style.css`                  | `~/.config/waybar/style.css`                     |
+| `linux/waybar/config.jsonc`               | `~/.config/waybar/config.jsonc`                  |
 | `linux/fuzzel/fuzzel.ini`                 | `~/.config/fuzzel/fuzzel.ini`                    |
 | `linux/mako/config`                       | `~/.config/mako/config`                          |
 | `modules/tinted-theming/tinted-shell`     | `~/.config/tinted-shell`                         |

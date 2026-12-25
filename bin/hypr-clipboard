@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Pick an earlier copy from the clipboard history. Type to filter, Enter puts it
+# back on the clipboard, Esc closes.
+set -euo pipefail
+
+choice=$(cliphist list | fuzzel --dmenu --prompt "Clipboard  " --width 62 --lines 15 \
+    --font "JetBrainsMono Nerd Font Mono:size=16") || exit 0
+printf '%s' "$choice" | cliphist decode | wl-copy

@@ -224,6 +224,7 @@ info "Hyprland"
 link_if_cmd Hyprland linux/hypr/hyprland.conf "$CONFIG/hypr/hyprland.conf"
 link_if_cmd hyprlock linux/hypr/hyprlock.conf "$CONFIG/hypr/hyprlock.conf"
 link_if_cmd waybar   linux/waybar/style.css   "$CONFIG/waybar/style.css"
+link_if_cmd waybar   linux/waybar/config.jsonc "$CONFIG/waybar/config.jsonc"
 link_if_cmd fuzzel   linux/fuzzel/fuzzel.ini  "$CONFIG/fuzzel/fuzzel.ini"
 link_if_cmd mako     linux/mako/config        "$CONFIG/mako/config"
 # hyprland.conf sources this, and reports an error if it is missing
