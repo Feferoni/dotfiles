@@ -207,6 +207,14 @@ if [ -n "${DBUS_SESSION_BUS_ADDRESS:-}" ] && [[ "${XDG_CURRENT_DESKTOP:-}" == *G
     # Do Not Disturb: notifications are only listed under the clock
     run gsettings set org.gnome.desktop.notifications show-banners false
     ok "do not disturb on"
+    # Workspaces: Ctrl+Shift+H/L switches, with Alt added it takes the window
+    # along. The default arrow shortcuts keep working.
+    wm=org.gnome.desktop.wm.keybindings
+    run gsettings set $wm switch-to-workspace-left  "['<Control><Alt>Left', '<Control><Shift>h']"
+    run gsettings set $wm switch-to-workspace-right "['<Control><Alt>Right', '<Control><Shift>l']"
+    run gsettings set $wm move-to-workspace-left    "['<Shift><Control><Alt>Left', '<Control><Shift><Alt>h']"
+    run gsettings set $wm move-to-workspace-right   "['<Shift><Control><Alt>Right', '<Control><Shift><Alt>l']"
+    ok "workspace shortcuts"
 else
     ok "not in a GNOME session, skipping"
 fi
