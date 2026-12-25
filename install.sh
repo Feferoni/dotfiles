@@ -223,6 +223,7 @@ fi
 info "Hyprland"
 link_if_cmd Hyprland linux/hypr/hyprland.conf "$CONFIG/hypr/hyprland.conf"
 link_if_cmd hyprlock linux/hypr/hyprlock.conf "$CONFIG/hypr/hyprlock.conf"
+link_if_cmd hypridle linux/hypr/hypridle.conf "$CONFIG/hypr/hypridle.conf"
 link_if_cmd waybar   linux/waybar/style.css   "$CONFIG/waybar/style.css"
 link_if_cmd waybar   linux/waybar/config.jsonc "$CONFIG/waybar/config.jsonc"
 link_if_cmd fuzzel   linux/fuzzel/fuzzel.ini  "$CONFIG/fuzzel/fuzzel.ini"

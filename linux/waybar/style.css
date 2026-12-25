@@ -1,7 +1,7 @@
 /* Colours from the base16 theme, written by bin/base16-desktop */
 @import url("../tinted-theming/waybar-colors.css");
 
-/* Dark bar, with a coloured block for each item on the right */
+/* Dark bar, with a coloured block for each item */
 * {
     /* Propo: icons take their real width, so they are not cut off */
     font-family: "JetBrainsMono Nerd Font Propo", sans-serif;
@@ -40,29 +40,30 @@ window#waybar {
 }
 
 /* One theme colour per item, dark text on it. The colours follow base16. */
-#pulseaudio, #bluetooth, #network, #power-profiles-daemon, #cpu, #memory, #temperature,
+#pulseaudio, #bluetooth, #network, #power-profiles-daemon, #cpu, #memory, #disk, #temperature,
 #backlight, #battery, #clock, #tray, #idle_inhibitor, #language, #keyboard-state, #mpd {
     margin: 0 2px;
 }
 
-.modules-right > widget > #pulseaudio,
-.modules-right > widget > #bluetooth,
-.modules-right > widget > #clock          { background: @base0D; color: @base00; }
-.modules-right > widget > #network,
-.modules-right > widget > #battery        { background: @base0B; color: @base00; }
-.modules-right > widget > #cpu,
-.modules-right > widget > #language       { background: @base0C; color: @base00; }
-.modules-right > widget > #memory,
-.modules-right > widget > #idle_inhibitor { background: @base0E; color: @base00; }
-.modules-right > widget > #temperature,
-.modules-right > widget > #backlight      { background: @base09; color: @base00; }
-.modules-right > widget > #power-profiles-daemon,
-.modules-right > widget > #mpd            { background: @base0A; color: @base00; }
+widget > #bluetooth,
+widget > #clock          { background: @base0D; color: @base00; }
+widget > #network,
+widget > #battery        { background: @base0B; color: @base00; }
+widget > #cpu,
+widget > #language       { background: @base0C; color: @base00; }
+widget > #memory,
+widget > #pulseaudio,
+widget > #idle_inhibitor { background: @base0E; color: @base00; }
+widget > #temperature,
+widget > #backlight      { background: @base09; color: @base00; }
+widget > #power-profiles-daemon,
+widget > #disk,
+widget > #mpd            { background: @base0A; color: @base00; }
 
 /* Warnings last, so they win over the colours above */
-.modules-right > widget > #battery.warning:not(.charging),
-.modules-right > widget > #temperature.critical          { background: @base09; color: @base00; }
-.modules-right > widget > #battery.critical:not(.charging) { background: @base08; color: @base00; }
+widget > #battery.warning:not(.charging),
+widget > #temperature.critical          { background: @base09; color: @base00; }
+widget > #battery.critical:not(.charging) { background: @base08; color: @base00; }
 
 #workspaces button.urgent {
     color: @base08;
